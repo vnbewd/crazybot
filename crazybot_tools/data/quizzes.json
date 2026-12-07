@@ -1,0 +1,208 @@
+{
+  "knowledge": {
+    "questions": [
+      {
+        "q": "Thủ đô của Việt Nam là thành phố nào?",
+        "options": ["Hà Nội", "TP. Hồ Chí Minh", "Đà Nẵng", "Huế"],
+        "answer": 0,
+        "explain": "Hà Nội là thủ đô, TP. Hồ Chí Minh là thành phố lớn nhất về dân số."
+      },
+      {
+        "q": "1 GB bằng bao nhiêu MB?",
+        "options": ["100 MB", "1000 MB", "1024 MB", "2048 MB"],
+        "answer": 2,
+        "explain": "Theo chuẩn nhị phân 1 GB = 1024 MB (nhà sản xuất ổ cứng hay tính 1000)."
+      },
+      {
+        "q": "Con sông dài nhất chảy qua Việt Nam là?",
+        "options": ["Sông Hồng", "Sông Mekong", "Sông Đồng Nai", "Sông Mã"],
+        "answer": 1,
+        "explain": "Sông Mekong (Cửu Long) dài nhất; sông Hồng đứng thứ hai."
+      },
+      {
+        "q": "Việt Nam có bao nhiêu tỉnh thành (tính đến 2025)?",
+        "options": ["63", "64", "34", "58"],
+        "answer": 2,
+        "explain": "Sau sắp xếp đơn vị hành chính 2025, cả nước còn 34 tỉnh thành."
+      },
+      {
+        "q": "Đơn vị đo công suất điện là gì?",
+        "options": ["Volt (V)", "Ampe (A)", "Watt (W)", "Ohm (Ω)"],
+        "answer": 2,
+        "explain": "Watt đo công suất; Volt đo hiệu điện thế; Ampe đo cường độ dòng điện."
+      },
+      {
+        "q": "Hành tinh nào gần Mặt Trời nhất?",
+        "options": ["Sao Kim", "Sao Thủy", "Trái Đất", "Sao Hỏa"],
+        "answer": 1,
+        "explain": "Sao Thủy (Mercury) là hành tinh gần Mặt Trời nhất."
+      },
+      {
+        "q": "Nước chiếm khoảng bao nhiêu phần trăm cơ thể người trưởng thành?",
+        "options": ["30%", "50%", "60-70%", "90%"],
+        "answer": 2,
+        "explain": "Khoảng 60-70% khối lượng cơ thể người trưởng thành là nước."
+      },
+      {
+        "q": "Ngôn ngữ lập trình nào sau đây chạy trực tiếp trên trình duyệt?",
+        "options": ["Python", "JavaScript", "Java", "C#"],
+        "answer": 1,
+        "explain": "JavaScript là ngôn ngữ chạy trong trình duyệt; các ngôn ngữ khác cần môi trường riêng."
+      },
+      {
+        "q": "1 hecta bằng bao nhiêu mét vuông?",
+        "options": ["100 m²", "1.000 m²", "10.000 m²", "100.000 m²"],
+        "answer": 2,
+        "explain": "1 ha = 10.000 m² (tương đương 100m × 100m)."
+      },
+      {
+        "q": "Tổ chức nào đặt ra chuẩn tên miền và địa chỉ IP cho Internet?",
+        "options": ["W3C", "ICANN", "IEEE", "ISO"],
+        "answer": 1,
+        "explain": "ICANN quản lý tên miền và địa chỉ IP toàn cầu."
+      }
+    ]
+  },
+  "fun": {
+    "questions": [
+      {
+        "q": "Cái gì càng lấy đi càng nhiều thì càng lớn?",
+        "options": ["Cái hố", "Cái bóng", "Cái giếng", "Cái túi"],
+        "answer": 0,
+        "explain": "Đào càng lấy đất thì cái hố càng lớn."
+      },
+      {
+        "q": "Cái gì có răng mà không cắn được ai?",
+        "options": ["Con cá", "Cái lược", "Cái cưa", "Con dao"],
+        "answer": 1,
+        "explain": "Cái lược có răng nhưng chỉ để chải tóc."
+      },
+      {
+        "q": "Tháng nào có 28 ngày?",
+        "options": ["Chỉ tháng 2", "Tháng 2 và tháng 6", "Tất cả các tháng", "Không tháng nào"],
+        "answer": 2,
+        "explain": "Tháng nào cũng có ngày 28 — câu đố kinh điển."
+      },
+      {
+        "q": "Con gì càng to càng nhỏ?",
+        "options": ["Con cua", "Con ốc", "Con voi", "Con kiến"],
+        "answer": 0,
+        "explain": "Con cua càng to thì phần càng (càng cua) càng nhỏ so với tổng thể — chơi chữ."
+      },
+      {
+        "q": "Cái gì đi thì nằm, đứng thì nằm, nằm thì đứng?",
+        "options": ["Cái ghế", "Bàn chân", "Cái giường", "Con mèo"],
+        "answer": 1,
+        "explain": "Bàn chân: đi thì đặt xuống (nằm ngang), đứng thì chạm đất, nằm thì dựng lên."
+      },
+      {
+        "q": "Bạn đang chạy đua, vượt qua người thứ 2, bạn đang ở vị trí nào?",
+        "options": ["Thứ nhất", "Thứ hai", "Thứ ba", "Không xác định"],
+        "answer": 1,
+        "explain": "Vượt người thứ 2 thì bạn chiếm vị trí thứ 2."
+      },
+      {
+        "q": "Có 3 quả táo, bạn lấy 2 quả. Bạn có mấy quả?",
+        "options": ["1 quả", "2 quả", "3 quả", "0 quả"],
+        "answer": 1,
+        "explain": "Bạn lấy 2 quả thì bạn có 2 quả."
+      },
+      {
+        "q": "Cái gì càng rửa càng bẩn?",
+        "options": ["Cái bát", "Nước rửa", "Cái khăn", "Bàn tay"],
+        "answer": 1,
+        "explain": "Nước rửa càng rửa thì càng bẩn — câu đố dân gian."
+      },
+      {
+        "q": "Một người đi chợ mua 5 quả trứng, làm rơi vỡ 2 quả, còn lại mấy quả?",
+        "options": ["3 quả", "2 quả", "5 quả", "0 quả"],
+        "answer": 0,
+        "explain": "5 − 2 = 3 quả còn nguyên."
+      },
+      {
+        "q": "Con gì không có chân mà đi được?",
+        "options": ["Con rắn", "Con giun", "Con cá", "Con chim"],
+        "answer": 1,
+        "explain": "Con giun không chân, di chuyển bằng co giãn cơ thể."
+      }
+    ]
+  },
+  "personality": {
+    "questions": [
+      {
+        "q": "Sáng thứ Hai, việc đầu tiên bạn làm là?",
+        "options": [
+          {"text": "Mở danh sách việc, xếp thứ tự ưu tiên", "type": "T"},
+          {"text": "Mở chat, hỏi xem mọi người tuần này thế nào", "type": "S"}
+        ]
+      },
+      {
+        "q": "Bạn được giao một việc chưa từng làm. Bạn?",
+        "options": [
+          {"text": "Làm thử luôn, sai rồi sửa", "type": "D"},
+          {"text": "Đọc kỹ tài liệu trước đã", "type": "T"}
+        ]
+      },
+      {
+        "q": "Cuối tuần lý tưởng của bạn là?",
+        "options": [
+          {"text": "Gặp bạn bè, cà phê, nói chuyện thật nhiều", "type": "S"},
+          {"text": "Làm một việc gì đó mình tự nghĩ ra", "type": "C"}
+        ]
+      },
+      {
+        "q": "Khi nhóm có xích mích, bạn thường?",
+        "options": [
+          {"text": "Đứng ra nói chuyện cho rõ ràng", "type": "S"},
+          {"text": "Im lặng quan sát rồi góp ý riêng", "type": "T"}
+        ]
+      },
+      {
+        "q": "Bạn thích được khen điều gì nhất?",
+        "options": [
+          {"text": "Làm được việc, đúng hẹn", "type": "D"},
+          {"text": "Có ý tưởng mới, khác người", "type": "C"}
+        ]
+      },
+      {
+        "q": "Một dự án mới, bạn thích nhận vai nào?",
+        "options": [
+          {"text": "Người chốt việc và đẩy tiến độ", "type": "D"},
+          {"text": "Người nghĩ ra hướng đi", "type": "C"}
+        ]
+      },
+      {
+        "q": "Bạn học nhanh nhất bằng cách nào?",
+        "options": [
+          {"text": "Làm thật, vấp rồi rút kinh nghiệm", "type": "D"},
+          {"text": "Nghe người khác giảng và hỏi lại", "type": "S"}
+        ]
+      },
+      {
+        "q": "Điều gì làm bạn khó chịu nhất?",
+        "options": [
+          {"text": "Họp mãi mà không ra quyết định", "type": "D"},
+          {"text": "Làm theo một khuôn mẫu nhàm chán", "type": "C"}
+        ]
+      }
+    ],
+    "results": {
+      "D": {
+        "title": "Người hành động (Doer)",
+        "body": "Bạn là kiểu người cần một việc để bắt tay vào, và thường là người kéo cả nhóm tiến lên. Điểm mạnh: quyết nhanh, không ngại thử. Điểm cần để ý: đôi khi tiến quá nhanh khiến người khác chưa kịp theo — hỏi thêm một câu trước khi chốt là đủ."
+      },
+      "T": {
+        "title": "Người phân tích (Thinker)",
+        "body": "Bạn thích hiểu trước rồi mới làm, và bạn thường là người phát hiện lỗ hổng mà cả nhóm bỏ qua. Điểm mạnh: cẩn thận, lập luận chắc. Điểm cần để ý: đừng chờ đủ dữ liệu mới bắt đầu — thử một bản nhỏ rồi chỉnh sẽ nhanh hơn."
+      },
+      "S": {
+        "title": "Người kết nối (Connector)",
+        "body": "Bạn giỏi đọc không khí và giữ mọi người ở cùng một hướng. Điểm mạnh: lắng nghe, dàn xếp, tạo động lực. Điểm cần để ý: đừng nhận quá nhiều việc của người khác — nói \"không\" cũng là một kỹ năng."
+      },
+      "C": {
+        "title": "Người sáng tạo (Creator)",
+        "body": "Bạn nhìn vấn đề theo cách khác và thường có ý tưởng mà người khác chưa nghĩ tới. Điểm mạnh: tò mò, linh hoạt, thích cái mới. Điểm cần để ý: chọn một ý tưởng và làm đến cùng sẽ có giá trị hơn mười ý tưởng bỏ dở."
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ from telegram.ext import (ApplicationBuilder, CommandHandler,
                           CallbackQueryHandler)
 
 import config, db
+from crazybot_tools.ptb_bridge import attach_to_crazybot
 from handlers import menu, daily
 
 logging.basicConfig(
@@ -20,6 +21,9 @@ def main() -> None:
            .token(config.BOT_TOKEN)
            .concurrent_updates(False)     # 1 update/lúc → tránh đua DB
            .build())
+
+    # Gắn bộ công cụ vào crazybot
+    attach_to_crazybot(app, brand_name="crazybot")
 
     # Lệnh
     app.add_handler(CommandHandler("start", menu.cmd_start))
@@ -40,4 +44,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

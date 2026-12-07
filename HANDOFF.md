@@ -1,15 +1,16 @@
 # HANDOFF — Dự án Crazybot (Telegram Bot)
 
-**Cập nhật lần cuối:** 07/12/2026  
-**Thư mục trên máy:** `D:\crazybot`  
-**Repo / Drive:** `crazybot`  
+**Cập nhật lần cuối:** 07/12/2026 (Chiều)
+**Thư mục trên máy:** `D:\crazybot`
+**Repo / Drive:** `crazybot`
 
 ---
 
 ## 1. Công nghệ & Môi trường
 * **Ngôn ngữ:** Python 3.13 (môi trường ảo `.venv` tại `D:\crazybot\.venv`)
-* **Thư viện chính:** `python-telegram-bot==21.*`, `python-dotenv`, `tzdata` (bắt buộc trên Windows cho múi giờ `Asia/Ho_Chi_Minh`)
-* **Cơ sở dữ liệu:** SQLite (`crazybot.db`, chế độ `WAL`)
+* **Thư viện chính:** `python-telegram-bot==21.*`, `python-dotenv`, `tzdata` (đã cài cho múi giờ `Asia/Ho_Chi_Minh`)
+* **Thư viện bộ công cụ (`crazybot_tools`):** `pyTelegramBotAPI`, `pillow`, `qrcode`, `pypdf`
+* **Cơ sở dữ liệu:** SQLite (`crazybot.db` cho bot chính, `crazybot_tools.sqlite3` cho bộ công cụ, chế độ `WAL`)
 
 ---
 
@@ -19,19 +20,22 @@
   * Đã tạo `.gitignore` chặn đẩy `.env`, `*.db`, `__pycache__/`, `.venv/` lên GitHub.
 * **Hệ thống Đa ngôn ngữ (`vi` / `en` / `zh`):**
   * Hoàn thiện `i18n.py` và 3 file `locales/vi.json`, `locales/en.json`, `locales/zh.json`.
-  * Đã kiểm tra khớp 100% số lượng key (`37` key/file, `diff = set()`).
   * Đổi ngôn ngữ cập nhật tức thì cả nội dung tin nhắn lẫn nút bấm bàn phím và lưu vào DB.
 * **Tính năng Quà mỗi ngày (20.000 điểm):**
   * Hoàn thiện `handlers/daily.py` và `db.py` (`claim_daily` dùng `BEGIN IMMEDIATE` + `PRIMARY KEY (user_id, claim_date)`).
   * Chặn nhận 2 lần/ngày, chặn nhận trong nhóm, reset theo 00:00 giờ Việt Nam.
-* **Bot đã chạy thành công:** Đã test `/start`, đổi ngôn ngữ và nhận quà 20k trên Telegram (`python main.py`).
+* **Tích hợp bộ 11 công cụ (`crazybot_tools`):**
+  * Đã copy `crazybot_tools` vào `D:\crazybot\crazybot_tools\`, cài đủ thư viện và chạy `python -m crazybot_tools.selftest` đạt **PASS 48 · FAIL 0**.
+  * Đã tạo cầu nối `crazybot_tools/ptb_bridge.py` (`CrazyBotPTBAdapter`, `attach_to_crazybot`) để chạy bộ công cụ trên `python-telegram-bot`.
+  * Đã cập nhật `main.py` gọi `attach_to_crazybot(app, brand_name="crazybot")`.
+  * Bot khởi động thành công (`python main.py` -> `Application started`).
 
 ---
 
 ## 3. Cấu trúc thư mục hiện tại
 ```text
 D:\crazybot\
-├── .env                 (không đẩy lên GitHub)
+├── .env (không đẩy lên GitHub)
 ├── .gitignore
 ├── HANDOFF.md
 ├── config.py
@@ -39,27 +43,24 @@ D:\crazybot\
 ├── i18n.py
 ├── keyboards.py
 ├── main.py
-├── crazybot.db          (tự sinh, không đẩy lên GitHub)
+├── crazybot.db (tự sinh, không đẩy lên GitHub)
 ├── handlers\
 │   ├── menu.py
 │   └── daily.py
-└── locales\
-    ├── vi.json
-    ├── en.json
-    └── zh.json
-```
-
----
-
-## 4. Việc cần làm ở phiên tiếp theo
-1. **Điền thông số còn trống trong `config.py`:**
-   * `INVITE_REWARD_POINTS` (điểm thưởng mỗi lượt mời)
-   * `INVITE_GOAL` (mốc tiến độ mời)
-   * `TOPUP_PACKAGES` (danh sách gói nạp)
-2. **Code bổ sung các màn hình & handler còn lại:**
-   * `m:invite` (Link mời) & `m:points` (Điểm & tiến độ)
-   * `m:topup` (Nạp điểm)
-   * `m:newchat` (Trò chuyện mới — giữ file & trí nhớ)
-   * `m:wipe` (Xoá hết — xác nhận 2 bước)
-   * `m:feedback` (Báo lỗi / Góp ý)
-   * `m:tools` (Công cụ) & `m:group` (Quản lý nhóm)
+├── locales\
+│   ├── vi.json
+│   ├── en.json
+│   └── zh.json
+└── crazybot_tools\
+    ├── __init__.py
+    ├── ptb_bridge.py
+    ├── kit.py
+    ├── store.py
+    ├── ui.py
+    ├── i18n.py
+    ├── config.py
+    ├── selftest.py
+    ├── locales\
+    ├── data\
+    ├── utils\
+    └── tools\
