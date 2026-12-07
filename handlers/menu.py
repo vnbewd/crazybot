@@ -8,7 +8,7 @@ from telegram.ext import ContextTypes
 
 import config, db
 from i18n import t, detect, LANG_LABEL
-from keyboards import kb_main, kb_lang_current, kb_daily
+from keyboards import kb_main, kb_lang_current, kb_daily, kb_nav
 from handlers.daily import main_text
 from handlers.helpers import fmt, link_of
 from handlers.screens import close_menu  # noqa: F401  (dùng khi cần import lại)
@@ -51,6 +51,15 @@ async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
                                           reward=fmt(config.INVITE_REWARD_POINTS))
 
     claimed = not db.can_claim_today(u.id)
+
+    # Hàng nút cố định ☰ MENU · 🎮 GAMES · 🛠 TOOLS (chỉ trong chat riêng)
+    if update.effective_chat.type == "private":
+        try:
+            await update.message.reply_text(
+                t(lang, "nav.ready"), reply_markup=kb_nav())
+        except Exception:
+            log.exception("gửi bàn phím nav")
+
     await update.message.reply_text(
         main_text(u.id, lang) + invited_note,
         reply_markup=kb_main(lang, claimed),

@@ -7,7 +7,7 @@ from telegram.ext import (ApplicationBuilder, CallbackQueryHandler,
 
 import config, db
 from crazybot_tools.ptb_bridge import attach_to_crazybot
-from handlers import daily, fallback, group, menu, screens, states
+from handlers import daily, fallback, games, group, menu, nav, screens, states
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s | %(message)s",
@@ -50,15 +50,15 @@ async def cmd_id(update: Update, ctx):
 COMMANDS = {
     "vi": [("start", "Bắt đầu / mở bảng chính"), ("menu", "Mở lại bảng chính"),
            ("daily", "Nhận quà mỗi ngày"), ("ref", "Link mời bạn"),
-           ("tools", "Bộ 11 công cụ"), ("group", "Quản lý nhóm"),
+           ("tools", "Bộ 11 công cụ"), ("games", "🎮 Games"), ("group", "Quản lý nhóm"),
            ("lang", "Đổi ngôn ngữ"), ("id", "Xem user_id / chat_id")],
     "en": [("start", "Start / open main menu"), ("menu", "Reopen main menu"),
            ("daily", "Claim daily gift"), ("ref", "Your invite link"),
-           ("tools", "Toolkit (11 tools)"), ("group", "Group management"),
+           ("tools", "Toolkit (11 tools)"), ("games", "🎮 Games"), ("group", "Group management"),
            ("lang", "Change language"), ("id", "Show user_id / chat_id")],
     "zh": [("start", "开始 / 打开主菜单"), ("menu", "重新打开主菜单"),
            ("daily", "领取每日补给"), ("ref", "我的邀请链接"),
-           ("tools", "11 个工具"), ("group", "群组管理"),
+           ("tools", "11 个工具"), ("games", "🎮 游戏"), ("group", "群组管理"),
            ("lang", "切换语言"), ("id", "查看 user_id / chat_id")],
 }
 
@@ -86,7 +86,8 @@ def main() -> None:
            .build())
 
     # Gắn bộ công cụ vào crazybot
-    attach_to_crazybot(app, brand_name="crazybot")
+    adapter = attach_to_crazybot(app, brand_name="crazybot")
+    app.bot_data["ct_adapter"] = adapter      # để nút 🛠 TOOLS mở đúng bộ công cụ
 
     # ─── Nhóm: chạy trước để lọc từ cấm / chống spam ───
     app.add_handler(CommandHandler("setup", group.cmd_setup), group=-3)
@@ -99,6 +100,12 @@ def main() -> None:
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND & filters.ChatType.GROUPS,
                                    group.on_group_text), group=-3)
 
+    # ─── Hàng nút cố định dưới ô nhập: ☰ MENU · 🎮 GAMES · 🛠 TOOLS ───
+    # group=-2: chạy trước phiên chờ nhập (-1) để bấm nút là huỷ phiên luôn.
+    app.add_handler(MessageHandler(
+        filters.TEXT & ~filters.COMMAND & filters.ChatType.PRIVATE, nav.on_nav),
+        group=-2)
+
     # ─── Phiên chờ nhập (góp ý, sửa cài đặt nhóm) ───
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND,
                                    states.on_state_text), group=-1)
@@ -108,6 +115,7 @@ def main() -> None:
     app.add_handler(CommandHandler("menu", states.cmd_menu))
     app.add_handler(CommandHandler("daily", menu.cmd_daily))
     app.add_handler(CommandHandler("ref", menu.cmd_ref))
+    app.add_handler(CommandHandler("games", games.cmd_games))
     app.add_handler(CommandHandler("lang", menu.show_lang))
     app.add_handler(CommandHandler("id", cmd_id))
     app.add_handler(CommandHandler("reply", cmd_reply))
@@ -119,6 +127,10 @@ def main() -> None:
     app.add_handler(CallbackQueryHandler(daily.show_daily, pattern=r"^m:daily$"))
     app.add_handler(CallbackQueryHandler(daily.claim_daily, pattern=r"^act:daily:claim$"))
 
+    app.add_handler(CallbackQueryHandler(games.show_games, pattern=r"^m:games$"))
+    app.add_handler(CallbackQueryHandler(games.show_games, pattern=r"^gm:list$"))
+    app.add_handler(CallbackQueryHandler(games.start_search, pattern=r"^gm:search$"))
+    app.add_handler(CallbackQueryHandler(games.game_detail, pattern=r"^gm:g:"))
     app.add_handler(CallbackQueryHandler(screens.show_invite, pattern=r"^m:invite$"))
     app.add_handler(CallbackQueryHandler(screens.show_points, pattern=r"^m:points$"))
     app.add_handler(CallbackQueryHandler(screens.show_topup, pattern=r"^m:topup$"))

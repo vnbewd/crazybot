@@ -72,6 +72,13 @@ async def on_state_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
                 log.warning("không gửi được góp ý #%s tới admin", fid)
         raise ApplicationHandlerStop
 
+    # ─── tìm game ───
+    if kind == "gm:search":
+        db.clear_state(user.id)
+        from handlers.games import handle_search_text
+        await handle_search_text(msg, ctx, user, lang, text)
+        raise ApplicationHandlerStop
+
     # ─── sửa cài đặt nhóm ───
     if kind.startswith("grp:"):
         _, field, chat_id = kind.split(":")
@@ -100,6 +107,12 @@ async def cmd_menu(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     lang = db.get_lang(u.id)
     db.clear_state(u.id)
     claimed = not db.can_claim_today(u.id)
+    if update.effective_chat.type == "private":      # gắn lại hàng ☰ MENU · 🎮 GAMES · 🛠 TOOLS
+        from keyboards import kb_nav
+        try:
+            await update.message.reply_text("⌨️", reply_markup=kb_nav())
+        except Exception:
+            pass
     await update.message.reply_text(main_text(u.id, lang),
                                    reply_markup=kb_main(lang, claimed),
                                    parse_mode=ParseMode.MARKDOWN)

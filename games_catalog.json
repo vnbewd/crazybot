@@ -1,0 +1,138 @@
+[
+  {
+    "id": "fighting",
+    "emoji": "⚔️",
+    "status": "live",
+    "url": "#/fighting",
+    "board": "#/board?game=fighting",
+    "genre": { "vi": "Đối kháng", "en": "Fighting", "zh": "格斗" },
+    "name": { "vi": "Vô Ảnh Chiến", "en": "Shadow Duel", "zh": "影斗" },
+    "desc": {
+      "vi": "6 anh hùng bóng đêm, đánh 3 hiệp ai thắng 2 hiệp thắng trận. Có đòn đặc biệt, combo, giáp đỡ.",
+      "en": "Six shadow heroes, best of three rounds, specials, combos and blocking.",
+      "zh": "六位影武者，三局两胜，必杀、连招、格挡全都有。"
+    },
+    "modes": {
+      "vi": ["Arcade", "Đấu nhanh", "2 người", "Sinh tồn", "Luyện tập"],
+      "en": ["Arcade", "Quick match", "2 players", "Survival", "Training"],
+      "zh": ["街机", "快速对战", "双人", "生存", "练习"]
+    },
+    "tags": ["dau khang", "doi khang", "1v1", "2 nguoi", "combo", "arcade", "sinh ton", "vo anh chien", "shadow", "fighting", "danh nhau"]
+  },
+  {
+    "id": "snake",
+    "emoji": "🐍",
+    "status": "live",
+    "url": "#/snake",
+    "board": "#/board?game=snake",
+    "genre": { "vi": "Tuổi thơ", "en": "Retro", "zh": "童年" },
+    "name": { "vi": "Bóng Xà", "en": "Shadow Snake", "zh": "影蛇" },
+    "desc": {
+      "vi": "Rắn săn mồi bản bóng đêm: xuyên tường, mê cung, sinh tồn, đua thời gian, 2 người cùng máy.",
+      "en": "Classic snake with shadow style: portals, mazes, survival, time attack, 2 players.",
+      "zh": "暗影贪吃蛇：穿墙、迷宫、生存、限时、双人同屏。"
+    },
+    "modes": {
+      "vi": ["Cổ điển", "Xuyên tường", "Mê cung", "Sinh tồn", "Đua thời gian", "2 người"],
+      "en": ["Classic", "Portal", "Maze", "Survival", "Time attack", "2 players"],
+      "zh": ["经典", "穿墙", "迷宫", "生存", "限时", "双人"]
+    },
+    "tags": ["ran san moi", "ran", "snake", "me cung", "xuyen tuong", "sinh ton", "dua thoi gian", "2 nguoi", "tuoi tho", "bong xa"]
+  },
+  {
+    "id": "gunfight",
+    "emoji": "🔫",
+    "status": "soon",
+    "url": "#/gunfight",
+    "board": "#/board",
+    "genre": { "vi": "Bắn nhau", "en": "Shooter", "zh": "射击" },
+    "name": { "vi": "Bóng Súng", "en": "Shadow Gunfight", "zh": "影枪" },
+    "desc": {
+      "vi": "Bắn nhau góc nhìn từ trên xuống, núp bóng cột điện, solo hoặc 2 người.",
+      "en": "Top-down shooter with shadow cover, solo or 2 players.",
+      "zh": "俯视角射击，借影掩体，单人双人都行。"
+    },
+    "modes": { "vi": [], "en": [], "zh": [] },
+    "tags": ["ban nhau", "ban sung", "top down", "shooter", "2 nguoi"]
+  },
+  {
+    "id": "tank",
+    "emoji": "🛡️",
+    "status": "soon",
+    "url": "#/tank",
+    "board": "#/board",
+    "genre": { "vi": "Tuổi thơ", "en": "Retro", "zh": "童年" },
+    "name": { "vi": "Xe Tăng Tuổi Thơ", "en": "Classic Tank", "zh": "童年坦克" },
+    "desc": {
+      "vi": "Bắn đạn nảy tường, phá gạch, bảo vệ căn cứ.",
+      "en": "Bouncing shells, breakable walls, protect your base.",
+      "zh": "弹墙、破砖、守基地。"
+    },
+    "modes": { "vi": [], "en": [], "zh": [] },
+    "tags": ["xe tang", "tank", "dan nay", "pha gach", "tuoi tho"]
+  },
+  {
+    "id": "caro",
+    "emoji": "⭕",
+    "status": "soon",
+    "url": "#/caro",
+    "board": "#/board",
+    "genre": { "vi": "Giải đố", "en": "Puzzle", "zh": "益智" },
+    "name": { "vi": "Cờ Caro Bóng Đêm", "en": "Shadow Gomoku", "zh": "暗棋五子" },
+    "desc": {
+      "vi": "Đấu trí 5 quân, chơi với máy hoặc 2 người cùng máy.",
+      "en": "Five in a row versus AI or a friend.",
+      "zh": "五子连珠，人机或双人。"
+    },
+    "modes": { "vi": [], "en": [], "zh": [] },
+    "tags": ["co caro", "caro", "gomoku", "5 quan", "giai do"]
+  },
+  {
+    "id": "flappy",
+    "emoji": "🦇",
+    "status": "soon",
+    "url": "#/flappy",
+    "board": "#/board",
+    "genre": { "vi": "Tuổi thơ", "en": "Retro", "zh": "童年" },
+    "name": { "vi": "Dơi Bay", "en": "Shadow Bat", "zh": "暗影蝙蝠" },
+    "desc": {
+      "vi": "Một chạm để bay qua rừng cột, càng xa càng khó.",
+      "en": "One-tap flying through pillars, farther means harder.",
+      "zh": "一键飞行穿柱，越远越难。"
+    },
+    "modes": { "vi": [], "en": [], "zh": [] },
+    "tags": ["flappy", "doi bay", "1 cham", "vo tan", "tuoi tho"]
+  },
+  {
+    "id": "block",
+    "emoji": "🧱",
+    "status": "soon",
+    "url": "#/block",
+    "board": "#/board",
+    "genre": { "vi": "Giải đố", "en": "Puzzle", "zh": "益智" },
+    "name": { "vi": "Xếp Gạch", "en": "Shadow Blocks", "zh": "叠砖" },
+    "desc": {
+      "vi": "Gạch rơi, xoay, xoá hàng — bản bóng đêm.",
+      "en": "Falling blocks, rotate and clear lines.",
+      "zh": "落块、旋转、消行。"
+    },
+    "modes": { "vi": [], "en": [], "zh": [] },
+    "tags": ["xep gach", "tetris", "block", "giai do"]
+  },
+  {
+    "id": "arena",
+    "emoji": "💥",
+    "status": "soon",
+    "url": "#/arena",
+    "board": "#/board",
+    "genre": { "vi": "Bắn nhau", "en": "Shooter", "zh": "射击" },
+    "name": { "vi": "Đấu Trường 4 Người", "en": "4-Player Arena", "zh": "四人竞技场" },
+    "desc": {
+      "vi": "Bốn bóng đen cùng một sàn, ai trụ lâu nhất thắng.",
+      "en": "Four shadows, one arena, last one standing wins.",
+      "zh": "四个影子同场，站到最后者胜。"
+    },
+    "modes": { "vi": [], "en": [], "zh": [] },
+    "tags": ["4 nguoi", "hon chien", "arena", "sinh ton", "ban nhau"]
+  }
+]

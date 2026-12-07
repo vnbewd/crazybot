@@ -1,11 +1,30 @@
 # -*- coding: utf-8 -*-
 """Bàn phím inline. Mọi màn hình đều có nút đóng ở góc phải."""
 
-from telegram import InlineKeyboardButton as B, InlineKeyboardMarkup as M
+from telegram import (InlineKeyboardButton as B, InlineKeyboardMarkup as M,
+                      KeyboardButton, ReplyKeyboardMarkup)
 
 import config
 
 from i18n import t, LANG_LABEL, LANGS
+
+# ───────── bàn phím cố định dưới ô nhập (☰ MENU · 🎮 GAMES · 🛠 TOOLS) ─────────
+# Nhãn giữ nguyên ở cả 3 ngôn ngữ để bấm lúc nào cũng khớp.
+NAV_MENU = "☰ MENU"
+NAV_GAMES = "🎮 GAMES"
+NAV_TOOLS = "🛠 TOOLS"
+NAV_TEXTS = (NAV_MENU, NAV_GAMES, NAV_TOOLS)
+
+
+def kb_nav() -> ReplyKeyboardMarkup:
+    """Hàng nút luôn hiện ở đáy khung chat (thay cho bàn phím gõ)."""
+    return ReplyKeyboardMarkup(
+        [[KeyboardButton(NAV_MENU), KeyboardButton(NAV_GAMES),
+          KeyboardButton(NAV_TOOLS)]],
+        resize_keyboard=True,
+        is_persistent=True,
+        input_field_placeholder="☰ MENU · 🎮 GAMES · 🛠 TOOLS",
+    )
 
 
 def _foot(lang: str) -> list:
@@ -25,7 +44,7 @@ def kb_main(lang: str, daily_claimed: bool = False, invited: int = 0) -> M:
         [b("btn.newchat", "m:newchat"), b("btn.lang", "m:lang")],
         [b("btn.group", "m:group"), b("btn.feedback", "m:feedback")],
         [b("btn.wipe", "m:wipe")],
-        [B(t(lang, "btn.menu_close"), callback_data="m:close")],
+        [b("btn.games", "m:games"), B(t(lang, "btn.menu_close"), callback_data="m:close")],
     ])
 
 

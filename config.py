@@ -36,6 +36,12 @@ TOPUP_PACKAGES = [
     {"id": "p5", "amount": "500.000đ", "points": 600_000},
 ]
 
+# ---------- Games (Telegram Mini App) ----------
+# Địa chỉ bộ game. Đổi ở đây nếu bạn tự host bộ game ở chỗ khác.
+GAMES_WEBAPP_URL = os.getenv("GAMES_WEBAPP_URL", "https://shadowarena-r7k4.web.zaka.live/")
+# "webapp" = mở Mini App trong Telegram (mặc định). "url" = mở bằng trình duyệt.
+GAMES_OPEN_MODE = os.getenv("GAMES_OPEN_MODE", "webapp")
+
 CURRENCY = "đ"
 POINTS_NAME = "điểm"
 
