@@ -29,11 +29,21 @@ STATE_TTL_SEC = 1800
 MAX_FILES = 20                     # số file tối đa 1 lượt ghép
 MAX_MB = 20                        # Bot API: bot chỉ tải được file ≤ 20MB
 MAX_TEXT_SEND = 3800               # ký tự tối đa gửi thẳng vào chat
+
+# ─────────────────────── 🎨 ẢNH ĐẸP / 🎵 NHẠC ────────────────────
+# Chỉnh ảnh: cạnh dài tối đa khi xem trước / khi lưu
+BEAUTY_PREVIEW_SIDE = int(os.getenv("CTOOLS_BEAUTY_PREVIEW", "1024") or 1024)
+BEAUTY_FULL_SIDE = int(os.getenv("CTOOLS_BEAUTY_FULL", "1600") or 1600)
+
+# Nghe nhạc: thư mục tải tạm, chất lượng mặc định (128 / 192 / 320 kbps)
+MUSIC_DIR = os.getenv("CTOOLS_MUSIC_DIR", "")
+MUSIC_QUALITY = os.getenv("CTOOLS_MUSIC_QUALITY", "192")
+MUSIC_MAX_SEC = int(os.getenv("CTOOLS_MUSIC_MAX_SEC", "7200") or 7200)
 MAX_INPUT_LINES = 200              # dòng tối đa cho báo giá / danh sách
 
 # ─────────────────────────── NHÓM TOOL ───────────────────────────
-GROUP_ORDER = ("A", "B", "C", "D")
-GROUP_EMOJI = {"A": "🧰", "B": "🧮", "C": "📣", "D": "💼"}
+GROUP_ORDER = ("A", "B", "C", "D", "E")
+GROUP_EMOJI = {"A": "🧰", "B": "🧮", "C": "📣", "D": "💼", "E": "✨"}
 
 # ─────────────────────────── TÍNH TIỀN VIỆT NAM ──────────────────
 # Giá điện EVN (bậc thang, đ/kWh) — giá tham khảo, sửa được ở đây.
@@ -87,3 +97,8 @@ FONT_BOLD_CANDIDATES = (
     "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
     "/Library/Fonts/Arial Bold.ttf",
 )
+
+# ---------- Photo Studio: trình chỉnh ảnh dạng Mini App ----------
+# Bấm nút trong bot là mở trình chỉnh ảnh toàn màn hình (thanh trượt, xem trước ngay).
+PHOTO_WEBAPP_URL = os.getenv("PHOTO_WEBAPP_URL", "https://photostudio-vn92.web.zaka.live/")
+PHOTO_OPEN_MODE = os.getenv("PHOTO_OPEN_MODE", "webapp")

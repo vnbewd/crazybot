@@ -50,15 +50,15 @@ async def cmd_id(update: Update, ctx):
 COMMANDS = {
     "vi": [("start", "Bắt đầu / mở bảng chính"), ("menu", "Mở lại bảng chính"),
            ("daily", "Nhận quà mỗi ngày"), ("ref", "Link mời bạn"),
-           ("tools", "Bộ 11 công cụ"), ("games", "🎮 Games"), ("group", "Quản lý nhóm"),
+           ("tools", "Bộ 13 công cụ"), ("games", "🎮 Games"), ("group", "Quản lý nhóm"),
            ("lang", "Đổi ngôn ngữ"), ("id", "Xem user_id / chat_id")],
     "en": [("start", "Start / open main menu"), ("menu", "Reopen main menu"),
            ("daily", "Claim daily gift"), ("ref", "Your invite link"),
-           ("tools", "Toolkit (11 tools)"), ("games", "🎮 Games"), ("group", "Group management"),
+           ("tools", "Toolkit (13 tools)"), ("games", "🎮 Games"), ("group", "Group management"),
            ("lang", "Change language"), ("id", "Show user_id / chat_id")],
     "zh": [("start", "开始 / 打开主菜单"), ("menu", "重新打开主菜单"),
            ("daily", "领取每日补给"), ("ref", "我的邀请链接"),
-           ("tools", "11 个工具"), ("games", "🎮 游戏"), ("group", "群组管理"),
+           ("tools", "13 个工具"), ("games", "🎮 游戏"), ("group", "群组管理"),
            ("lang", "切换语言"), ("id", "查看 user_id / chat_id")],
 }
 

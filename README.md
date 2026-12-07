@@ -1,7 +1,7 @@
-# Crazybot — bot Telegram đa năng (menu + 11 công cụ + quản lý nhóm)
+# Crazybot — bot Telegram đa năng (menu + 13 công cụ + quản lý nhóm)
 
 Bot Telegram viết bằng **python-telegram-bot 21**, giao diện nút bấm, 3 ngôn ngữ **vi / en / zh**,
-đi kèm bộ 11 công cụ (PDF, ảnh, QR, chữ, tính toán, vòng quay, quiz, báo giá…) chạy chung trong một bot.
+đi kèm bộ 13 công cụ (PDF, ảnh, QR, chữ, tính toán, vòng quay, quiz, báo giá…) chạy chung trong một bot.
 
 ## 1. Tính năng
 
@@ -23,7 +23,7 @@ Bot Telegram viết bằng **python-telegram-bot 21**, giao diện nút bấm, 3
 **Trong nhóm:** welcome thành viên mới, lọc từ cấm, chống spam (nhắc nhở + tự xoá),
 `/setup` để đăng ký nhóm, `/rules` `/welcome` `/ban` `/antispam`.
 
-**Bộ công cụ:** 11 tool nhóm A–D (PDF, ảnh, QR, caption, văn bản, tính toán, ngày tháng,
+**Bộ công cụ:** 13 tool nhóm A–D (PDF, ảnh, QR, caption, văn bản, tính toán, ngày tháng,
 vòng quay, quiz, card, báo giá) — nhận file gửi tới khi đang ở giữa luồng.
 
 ## 2. Cài đặt

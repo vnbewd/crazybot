@@ -8,12 +8,14 @@ from __future__ import annotations
 
 from ..kit import Kit, Tool
 from . import (
+    beauty_tool,
     biz_tool,
     calc_tool,
     caption_tool,
     card_tool,
     date_tool,
     image_tool,
+    music_tool,
     pdf_tool,
     qr_tool,
     quiz_tool,
@@ -33,6 +35,8 @@ MODULES = [
     quiz_tool,
     biz_tool,
     card_tool,
+    beauty_tool,
+    music_tool,
 ]
 
 GROUPS = {m.KEY: m.GROUP for m in MODULES}

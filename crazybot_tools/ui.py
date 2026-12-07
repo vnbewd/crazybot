@@ -21,6 +21,14 @@ def B(text: str, data: str) -> tg.InlineKeyboardButton:
     return tg.InlineKeyboardButton(text, callback_data=data)
 
 
+def BWA(text: str, url: str) -> tg.InlineKeyboardButton:
+    """Nút mở Mini App. Chỉ bấm được trong chat riêng với bot."""
+    try:
+        return tg.InlineKeyboardButton(text, web_app=tg.WebAppInfo(url=url))
+    except Exception:            # bản telebot cũ: hạ xuống nút link
+        return tg.InlineKeyboardButton(text, url=url)
+
+
 def M(rows: list[list[tg.InlineKeyboardButton]]) -> tg.InlineKeyboardMarkup:
     return tg.InlineKeyboardMarkup(rows)
 

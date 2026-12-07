@@ -42,6 +42,12 @@ GAMES_WEBAPP_URL = os.getenv("GAMES_WEBAPP_URL", "https://shadowarena-r7k4.web.z
 # "webapp" = mở Mini App trong Telegram (mặc định). "url" = mở bằng trình duyệt.
 GAMES_OPEN_MODE = os.getenv("GAMES_OPEN_MODE", "webapp")
 
+# ---------- Photo Studio (Mini App chỉnh ảnh trực tiếp) ----------
+# Bấm nút trong bot là mở trình chỉnh ảnh toàn màn hình (thanh trượt, xem trước ngay).
+PHOTO_WEBAPP_URL = os.getenv("PHOTO_WEBAPP_URL", "https://photostudio-vn92.web.zaka.live/")
+# "webapp" = mở Mini App trong Telegram (mặc định). "url" = mở bằng trình duyệt.
+PHOTO_OPEN_MODE = os.getenv("PHOTO_OPEN_MODE", "webapp")
+
 CURRENCY = "đ"
 POINTS_NAME = "điểm"
 

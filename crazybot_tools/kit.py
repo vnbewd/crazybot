@@ -84,6 +84,7 @@ class Kit:
         self.tools: dict[str, Tool] = {}
         self._cbs: dict[tuple[str, str], Callable] = {}
         self._steps: dict[str, Callable] = {}
+        self._webapps: list[Callable] = []
         self._installed = False
         self._recent: dict[str, float] = {}
 
@@ -125,6 +126,20 @@ class Kit:
 
     def add_step(self, step: str, fn: Callable) -> None:
         self._steps[step] = fn
+
+    def add_webapp(self, fn: Callable) -> None:
+        """fn(kit, msg) — nhận dữ liệu Telegram.WebApp.sendData gửi về."""
+        self._webapps.append(fn)
+
+    def handle_webapp(self, m) -> bool:
+        """Gọi khi có web_app_data. Trả True nếu có tool xử lý."""
+        for fn in self._webapps:
+            try:
+                if fn(self, m):
+                    return True
+            except Exception:
+                log.exception("web_app_data lỗi")
+        return False
 
     # ═══════════════════════════ ngôn ngữ ══════════════════════════
     def lang(self, user_id: int) -> str:
@@ -372,6 +387,34 @@ class Kit:
         self.edit(call, self._home_text(lang), ui.kb_home(lang))
 
     # ═══════════════════════════ tiện ích ══════════════════════════
+    def nav_keyboard(self, chat, show: bool = True) -> None:
+        """Ẩn / hiện hàng nút ☰ MENU · 🎮 GAMES · 🛠 TOOLS dưới ô nhập.
+
+        Vào trong bộ công cụ thì ẩn đi (màn hình đã có nút riêng, đỡ trùng một hàng),
+        về menu chính hoặc bấm ❌ Đóng thì hiện lại. Chỉ áp dụng cho chat riêng.
+        """
+        fn = getattr(self.bot, "set_nav_keyboard", None)
+        if not callable(fn):
+            return
+        chat_id, chat_type = None, "private"
+        try:
+            if getattr(chat, "message", None) is not None:          # CallbackQuery
+                chat_id = chat.message.chat.id
+                chat_type = getattr(chat.message.chat, "type", "private")
+            elif getattr(chat, "chat", None) is not None:           # Message
+                chat_id = chat.chat.id
+                chat_type = getattr(chat.chat, "type", "private")
+            elif isinstance(chat, int):
+                chat_id = chat
+        except Exception:
+            return
+        if chat_id is None or chat_type != "private":
+            return
+        try:
+            fn(chat_id, show)
+        except Exception:
+            log.exception("nav_keyboard")
+
     @staticmethod
     def _target(target) -> tuple[int, int]:
         if hasattr(target, "message") and target.message is not None:  # CallbackQuery

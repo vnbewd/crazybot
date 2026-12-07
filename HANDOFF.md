@@ -3,6 +3,28 @@ HANDOFF — CRAZYBOT + SHADOW ARENA
 Cập nhật: 07/12/2026 19:xx (giờ VN) · phiên bản web: build index-CklzxsKl.js
 ==================================================================
 
+==================================================================
+HANDOFF — CRAZYBOT  (cập nhật 07/12/2026 20:xx giờ VN)
+==================================================================
+
+0. PHIÊN NÀY — TRÌNH CHỈNH ẢNH DẠNG APP (Mini App)
+------------------------------------------------------------------
+• Web app: https://photostudio-vn92.web.zaka.live/
+  (React + Vite + Tailwind, build dist đã deploy: index-DoPx5hVO.js)
+• Trong bot: 🛠 Công cụ → 🎨 Chỉnh ảnh có thêm nút "✨ Mở trình chỉnh ảnh"
+  (InlineKeyboardButton.web_app, chỉ hiện trong chat riêng).
+• App làm được: 17 bộ lọc, Sáng/Tương phản/Bão hoà/Nhiệt độ/Phơi sáng/Tối góc/Hue,
+  da mịn + trắng da + 3 mức nhanh, cắt 7 tỉ lệ, xoay/lật, chữ (cỡ/màu/vị trí),
+  hoàn tác - làm lại, giữ để so sánh, Lưu JPEG. Xử lý 100% trên máy người dùng.
+• Nút ➤ gửi tham số về bot qua Telegram.WebApp.sendData (JSON {t:"beauty",p:{...}})
+  → bot lưu phiên "beauty:webfile" → người dùng gửi ảnh gốc → bot render nét cao
+  (có cả cắt tỉ lệ từ app).
+• File sửa trong bot: config.py, crazybot_tools/{config,kit,ptb_bridge,ui}.py,
+  tools/beauty_tool.py, selftest.py, locales/{vi,en,zh}.json.
+• Test: python -m crazybot_tools.selftest → PASS 66 · FAIL 0 (thêm 3 test cho luồng app).
+  smoke_test.py của bot: sạch.
+• Đổi địa chỉ web: PHOTO_WEBAPP_URL trong crazybot_tools/config.py (hoặc .env).
+
 1. TÌNH TRẠNG HIỆN TẠI (đang chạy thật)
 ------------------------------------------------------------------
 • Bộ game (Mini App): https://shadowarena-r7k4.web.zaka.live

@@ -25,8 +25,8 @@ from PIL import Image
 from . import config, i18n
 from .kit import Kit
 from .tools import MODULES, setup as register_tools
-from .tools import biz_tool, calc_tool, caption_tool, card_tool, date_tool
-from .tools import image_tool, pdf_tool, qr_tool, quiz_tool, text_tool, wheel_tool
+from .tools import biz_tool, beauty_tool, calc_tool, caption_tool, card_tool, date_tool
+from .tools import image_tool, music_tool, pdf_tool, qr_tool, quiz_tool, text_tool, wheel_tool
 from .utils import fmt
 
 PASS = 0
@@ -65,6 +65,7 @@ class FakeBot:
         self.photos: list[dict] = []
         self.edits: list[str] = []
         self.toasts: list[str] = []
+        self.markups: list = []
         self.files: dict[str, bytes] = {}
 
     # handler registration (chỉ để install() chạy được)
@@ -82,6 +83,7 @@ class FakeBot:
 
     def edit_message_text(self, text, chat_id=None, message_id=None, **kw):
         self.edits.append(text)
+        self.markups.append(kw.get("reply_markup"))
         return True
 
     def answer_callback_query(self, *a, **kw):
@@ -106,6 +108,7 @@ class FakeBot:
         self.photos.clear()
         self.edits.clear()
         self.toasts.clear()
+        self.markups.clear()
 
 
 def fake_call(data: str, uid: int = 1001, cid: int = 1001):
@@ -164,7 +167,7 @@ def math_keys(lang: str) -> int:
 def test_keys_used_in_code():
     """Mọi key viết cứng trong code đều phải có trong locale."""
     roots = {"home", "btn", "group", "lang", "state", "err", "tool", "pdf", "img", "qr",
-             "txt", "calc", "date", "wheel", "cap", "quiz", "biz", "card"}
+             "txt", "calc", "date", "wheel", "cap", "quiz", "biz", "card", "beauty", "music"}
     import re
     base = pathlib.Path(__file__).parent
     have = i18n.keys("vi")
@@ -185,9 +188,10 @@ def test_keys_used_in_code():
 
     # các key ghép động (f-string)
     dynamic = []
-    for t in ("pdf", "img", "qr", "txt", "calc", "date", "wheel", "cap", "quiz", "biz", "card"):
+    for t in ("pdf", "img", "qr", "txt", "calc", "date", "wheel", "cap", "quiz", "biz", "card",
+              "beauty", "music"):
         dynamic += [f"tool.{t}.name", f"tool.{t}.desc"]
-    for g in "ABCD":
+    for g in "ABCDE":
         dynamic += [f"group.{g}.name", f"group.{g}.desc"]
     for a in ("loan", "installment", "compound", "salary", "electric", "fuel", "split"):
         dynamic.append(f"calc.hint.{a}")
@@ -672,16 +676,246 @@ def test_card(env):
     expect(bot.photos[-1]["data"][:8] == b"\x89PNG\r\n\x1a\n", "ảnh danh thiếp lỗi")
 
 
+# ═══════════════════════════ 16. chỉnh ảnh ══════════════════
+def test_beauty(env):
+    kit, bot, _ = env
+    uid = 3003
+
+    def make_photo(name: str, color=(205, 170, 150)) -> str:
+        img = Image.new("RGB", (640, 860), color)
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+        d.ellipse([190, 120, 450, 460], fill=(233, 197, 176))     # khuôn mặt
+        d.rectangle([0, 620, 640, 860], fill=(40, 60, 90))         # áo
+        path = kit.temp_path(".jpg")
+        img.save(path, "JPEG", quality=92)
+        bot.files[name] = pathlib.Path(path).read_bytes()
+        os.remove(path)
+        return name
+
+    def open_photo():
+        bot.clear()
+        fid = make_photo("beauty1")
+        msg = fake_msg(uid=uid, cid=uid, document=doc_obj(fid, "a.jpg", "image/jpeg"))
+        beauty_tool.on_file(kit, msg, {"mode": "single"})
+        expect(bot.messages, "không mở được phiên chỉnh ảnh")
+        st = kit.store.get_state(uid, uid)
+        expect(st and st[0] == beauty_tool.STEP, "không lưu phiên")
+        expect(os.path.exists(st[1]["src"]), "không lưu ảnh gốc")
+
+    check("beauty: nhận ảnh + mở phiên", open_photo)
+
+    def filter_and_preview():
+        bot.clear()
+        beauty_tool.set_filter(kit, fake_call("tl|beauty|filter|vintage", uid=uid, cid=uid), "vintage")
+        eq(kit.store.get_state(uid, uid)[1]["p"]["filter"], "vintage")
+        beauty_tool.preview(kit, fake_call("tl|beauty|preview|", uid=uid, cid=uid))
+        expect(bot.photos, "không gửi ảnh xem trước")
+        expect(bot.photos[-1]["data"][:2] == b"\xff\xd8", "ảnh xem trước không phải JPEG")
+
+    check("beauty: chọn bộ lọc + xem trước", filter_and_preview)
+
+    def sliders_and_beauty():
+        for code, payload in (("br", "br+20"), ("sa", "sa-10"), ("smooth", "smooth+40"),
+                              ("slim", "slim+30"), ("eye", "eye+20")):
+            beauty_tool.step(kit, fake_call(f"tl|beauty|step|{payload}", uid=uid, cid=uid), payload)
+        p = kit.store.get_state(uid, uid)[1]["p"]
+        eq(p["br"], 20); eq(p["smooth"], 40); eq(p["slim"], 30)
+        beauty_tool.preset(kit, fake_call("tl|beauty|preset|med", uid=uid, cid=uid), "med")
+        eq(kit.store.get_state(uid, uid)[1]["p"]["smooth"], 50)
+
+    check("beauty: thanh trượt + preset làm đẹp", sliders_and_beauty)
+
+    def save_photo():
+        bot.clear()
+        beauty_tool.save(kit, fake_call("tl|beauty|save|", uid=uid, cid=uid))
+        expect(bot.docs, "không gửi file kết quả")
+        expect(bot.docs[-1]["data"][:2] == b"\xff\xd8", "file kết quả lỗi")
+
+    check("beauty: lưu ảnh chất lượng cao", save_photo)
+
+    def text_stamp():
+        beauty_tool.ask_text(kit, fake_call("tl|beauty|text|", uid=uid, cid=uid))
+        msg = fake_msg("Xin chào", uid=uid, cid=uid)
+        beauty_tool.on_session_input(kit, msg, {})
+        eq(kit.store.get_state(uid, uid)[1]["p"]["text"], "Xin chào")
+        beauty_tool.set_stamp(kit, fake_call("tl|beauty|setstamp|heart", uid=uid, cid=uid), "heart")
+        eq(kit.store.get_state(uid, uid)[1]["p"]["stamp"], "heart")
+
+    check("beauty: thêm chữ + sticker", text_stamp)
+
+    def collage():
+        beauty_tool.set_cols(kit, fake_call("tl|beauty|cols|2", uid=uid, cid=uid), "2")
+        fid = make_photo("beauty2", (120, 160, 200))
+        msg = fake_msg(uid=uid, cid=uid, document=doc_obj(fid, "b.jpg", "image/jpeg"))
+        beauty_tool.on_session_input(kit, msg, {})
+        st = kit.store.get_state(uid, uid)[1]
+        eq(len(st["extra"]), 2, "không gom đủ ảnh ghép")
+        bot.clear()
+        beauty_tool.make_collage_cb(kit, fake_call("tl|beauty|collage|", uid=uid, cid=uid))
+        expect(bot.photos, "không ghép ảnh")
+
+    check("beauty: ghép 2 ảnh", collage)
+
+    def undo_reset():
+        beauty_tool.undo(kit, fake_call("tl|beauty|undo|", uid=uid, cid=uid))
+        beauty_tool.reset(kit, fake_call("tl|beauty|reset|", uid=uid, cid=uid))
+        p = kit.store.get_state(uid, uid)[1]["p"]
+        eq(p["filter"], "none")
+
+    check("beauty: hoàn tác + đặt lại", undo_reset)
+
+    def cutout():
+        p = kit.store.get_state(uid, uid)[1]
+        p["p"]["cut"] = "key"
+        p["p"]["fill"] = "white"
+        kit.store.set_state(uid, uid, beauty_tool.STEP, p)
+        bot.clear()
+        beauty_tool.save(kit, fake_call("tl|beauty|save|", uid=uid, cid=uid))
+        expect(bot.docs, "xoá nền theo màu không ra file")
+
+    check("beauty: xoá nền theo màu", cutout)
+
+
+# ═══════════════════════════ 17. nghe nhạc ══════════════════
+def test_beauty_webapp(env):
+    """Mini App: nút mở trình chỉnh ảnh + nhận tham số trả về từ app."""
+    kit, bot, workdir = env
+    from types import SimpleNamespace
+    import json
+
+    uid = 4100
+
+    def menu_button():
+        bot.clear()
+        beauty_tool.menu(kit, fake_call("tl|beauty|menu|", uid=uid, cid=uid))
+        mk = bot.markups[-1] if bot.markups else None
+        expect(mk is not None, "menu không có bàn phím")
+        flat = [b for row in mk.keyboard for b in row]
+        has_wa = any(getattr(b, "web_app", None) for b in flat)
+        expect(has_wa, "menu thiếu nút mở trình chỉnh ảnh (web_app)")
+    check("beauty: menu có nút mở trình chỉnh ảnh", menu_button)
+
+    payload = {
+        "t": "beauty", "v": 1,
+        "p": {"filter": "warm", "br": 20, "smooth": 40, "whiten": 15,
+              "text": "Zaka", "crop": [1, 1]},
+    }
+
+    def accepts_payload():
+        bot.clear()
+        kit.clear_state(uid, uid)
+        src = SimpleNamespace(web_app_data=SimpleNamespace(data=json.dumps(payload)))
+        msg = SimpleNamespace(chat=SimpleNamespace(id=uid), from_user=SimpleNamespace(id=uid),
+                              text="", src=src)
+        ok = beauty_tool.on_webapp(kit, msg)
+        expect(ok is True, "on_webapp không nhận payload")
+        st = kit.store.get_state(uid, uid)
+        expect(st and st[0] == beauty_tool.WEBSETP, "không lưu được phiên chờ ảnh")
+        expect(st[1]["p"]["filter"] == "warm", "không giữ bộ lọc từ app")
+        expect(st[1]["crop"] == [1, 1], "không giữ tỉ lệ cắt từ app")
+    check("beauty: nhận thiết lập từ trình chỉnh ảnh", accepts_payload)
+
+    def convert_button():
+        try:
+            from .ptb_bridge import _to_ptb_markup
+        except Exception:
+            return                      # môi trường không có PTB thì bỏ qua
+        from . import ui as _ui
+        mk = _ui.M([[_ui.BWA("x", "https://example.com/")]])
+        out = _to_ptb_markup(mk)
+        expect(out is not None, "không dựng được bàn phím")
+        btn = out.inline_keyboard[0][0]
+        expect(getattr(btn, "web_app", None) is not None, "nút bị mất web_app khi chuyển sang PTB")
+    check("beauty: nút web_app chuyển đúng sang PTB", convert_button)
+
+
+    def applies_payload():
+        bot.clear()
+        img = Image.new("RGB", (800, 1200), (200, 160, 140))
+        path = kit.temp_path(".jpg")
+        img.save(path, "JPEG", quality=90)
+        bot.files["wa1"] = pathlib.Path(path).read_bytes()
+        os.remove(path)
+        st = kit.store.get_state(uid, uid)
+        msg = fake_msg(uid=uid, cid=uid, document=doc_obj("wa1", "a.jpg", "image/jpeg"))
+        beauty_tool.on_file(kit, msg, st[1])
+        st2 = kit.store.get_state(uid, uid)
+        expect(st2 and st2[0] == beauty_tool.STEP, "không mở phiên chỉnh ảnh")
+        expect(st2[1]["p"]["filter"] == "warm", "mất bộ lọc khi mở ảnh")
+        expect(st2[1]["w"] == st2[1]["h"], f"chưa cắt 1:1 ({st2[1]['w']}x{st2[1]['h']})")
+        expect(bot.messages, "không trả lời người dùng")
+    check("beauty: áp thiết lập + cắt tỉ lệ khi nhận ảnh", applies_payload)
+
+def test_music(env):
+    kit, bot, _ = env
+    uid = 4004
+
+    def fmt_dur():
+        eq(music_tool._fmt_dur(0), "0:00")
+        eq(music_tool._fmt_dur(65), "1:05")
+        eq(music_tool._fmt_dur(3725), "1:02:05")
+
+    check("music: định dạng thời lượng", fmt_dur)
+
+    def menu():
+        bot.clear()
+        music_tool.menu(kit, fake_call("tl|music|menu|", uid=uid, cid=uid))
+        expect(bot.edits and "Nghe nhạc" in bot.edits[-1], "menu nhạc lỗi")
+
+    check("music: menu", menu)
+
+    def quality():
+        music_tool.cycle_quality(kit, fake_call("tl|music|quality|", uid=uid, cid=uid))
+        u = music_tool._user(uid)
+        expect(u["quality"] in music_tool.QUALITIES, "chất lượng sai")
+
+    check("music: đổi chất lượng", quality)
+
+    def playlist():
+        u = music_tool._user(uid)
+        u["last"] = {"title": "Bài thử", "url": "https://youtu.be/abc", "duration": 120,
+                     "artist": "Test", "id": "abc"}
+        music_tool._save_user(uid, u)
+        music_tool.add_last(kit, fake_call("tl|music|addlast|", uid=uid, cid=uid))
+        eq(len(music_tool._user(uid)["tracks"]), 1)
+        music_tool.add_last(kit, fake_call("tl|music|addlast|", uid=uid, cid=uid))
+        eq(len(music_tool._user(uid)["tracks"]), 1, "phải chặn trùng bài")
+        music_tool.on_del(kit, fake_msg("1", uid=uid), {})
+        eq(len(music_tool._user(uid)["tracks"]), 0)
+
+    check("music: playlist thêm / chặn trùng / xoá", playlist)
+
+    def ask_flows():
+        bot.clear()
+        music_tool.ask_link(kit, fake_call("tl|music|link|", uid=uid, cid=uid))
+        st = kit.store.get_state(uid, uid)
+        eq(st[0], music_tool.STEP_LINK)
+        beat = os.path.join(kit.tmp_dir, "beat.mp3")
+        with open(beat, "wb") as fh:
+            fh.write(b"ID3" + b"0" * 64)
+        bts = io.BytesIO(b"ID3" + b"0" * 64)
+        bts.name = "beat.mp3"
+        if not hasattr(bot, "send_audio"):
+            bot.send_audio = lambda *a, **k: None
+        ok = music_tool._send_audio(kit, uid, uid, {
+            "path": beat, "title": "Beat", "artist": "Test", "duration": 10,
+            "thumb": None, "id": "x"}, kb=None)
+        expect(ok, "không gửi được audio")
+
+    check("music: mở luồng dán link + gửi audio", ask_flows)
+
+
 # ═══════════════════════════ 15. menu / router ══════════════
 def test_router(env):
     kit, bot, _ = env
 
     def tools_count():
-        eq(len(kit.tools), 11, "phải đủ 11 tool")
+        eq(len(kit.tools), 13, "phải đủ 13 tool")
         for group in config.GROUP_ORDER:
             expect(kit.tools_in(group), f"nhóm {group} rỗng")
 
-    check("menu: đủ 11 tool / 4 nhóm", tools_count)
+    check("menu: đủ 13 tool / 5 nhóm", tools_count)
 
     def every_menu():
         for key, tool in kit.tools.items():
@@ -689,7 +923,16 @@ def test_router(env):
             tool.menu(kit, fake_call(f"tl|core|tool|{key}"))
             expect(bot.edits, f"menu {key} không vẽ")
 
-    check("menu: mở được cả 11 tool", every_menu)
+    check("menu: mở được cả 13 tool", every_menu)
+
+    def menu_cb():
+        for key in ("beauty", "music"):
+            bot.clear()
+            kit._on_callback(fake_call(f"tl|{key}|menu|"))
+            expect(not any("generic" in str(t).lower() for t in bot.toasts if t),
+                   f"nút menu {key} lỗi")
+
+    check("menu: callback mở menu 2 tool mới", menu_cb)
 
     def nav():
         bot.clear()
@@ -777,6 +1020,11 @@ def main() -> int:
     test_biz(env)
     print("── danh thiếp ──")
     check("card: ảnh + vCard", lambda: test_card(env))
+    print("── chỉnh ảnh ──")
+    test_beauty(env)
+    test_beauty_webapp(env)
+    print("── nghe nhạc ──")
+    test_music(env)
     print("── router ──")
     test_router(env)
     print("── cài đặt ──")

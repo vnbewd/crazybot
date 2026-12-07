@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Callable, Optional
 
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram import (InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardRemove, Update,
+                      WebAppInfo)
 from telegram.ext import (Application,
     ApplicationHandlerStop,
     CallbackQueryHandler,
@@ -80,8 +82,18 @@ def _to_ptb_markup(markup):
             text = getattr(btn, "text", "")
             cb = getattr(btn, "callback_data", None)
             url = getattr(btn, "url", None)
+            wa = getattr(btn, "web_app", None)
             if cb:
                 ptb_row.append(InlineKeyboardButton(text=text, callback_data=cb))
+            elif wa:
+                if isinstance(wa, dict):
+                    wa_url = wa.get("url") or ""
+                elif isinstance(wa, str):
+                    wa_url = wa
+                else:
+                    wa_url = getattr(wa, "url", "") or ""
+                if wa_url:
+                    ptb_row.append(InlineKeyboardButton(text=text, web_app=WebAppInfo(url=wa_url)))
             elif url:
                 ptb_row.append(InlineKeyboardButton(text=text, url=url))
         if ptb_row:
@@ -110,6 +122,7 @@ class CrazyBotPTBAdapter:
         self.brand_name = brand_name
         self.message_handlers = []
         self.callback_handlers = []
+        self._nav: dict[int, bool] = {}      # chat_id -> hàng nút dưới ô nhập đang hiện?
         self.kit = install(self, brand_name=brand_name, llm=llm)
         self._register_kit_handlers()
 
@@ -157,6 +170,54 @@ class CrazyBotPTBAdapter:
             )
         )
 
+    # ───────── hàng nút ☰ MENU · 🎮 GAMES · 🛠 TOOLS dưới ô nhập ─────────
+    def set_nav_keyboard(self, chat_id, show: bool = True) -> None:
+        """Ẩn / hiện hàng nút dưới ô nhập (chỉ chat riêng).
+
+        Telegram chỉ đổi ReplyKeyboard bằng MỘT tin nhắn có reply_markup, mà màn hình
+        của bộ công cụ lại đang mang inline keyboard (1 tin chỉ chứa được 1 loại).
+        Cách chạy: gửi 1 tin "chớp" mang bàn phím mới rồi xoá ngay — bàn phím vẫn
+        đổi theo, chat không bị rác. Gọi lặp thì bỏ qua nhờ nhớ trạng thái.
+        """
+        try:
+            chat_id = int(chat_id)
+        except (TypeError, ValueError):
+            return
+        if self._nav.get(chat_id, True) == show:
+            return
+        self._nav[chat_id] = show
+        try:
+            self.app.create_task(self._flash_nav(chat_id, show))
+        except Exception:
+            self._nav.pop(chat_id, None)
+            log.exception("set_nav_keyboard")
+
+    async def _flash_nav(self, chat_id: int, show: bool) -> None:
+        markup = None
+        if show:
+            try:
+                from keyboards import kb_nav
+                markup = _to_ptb_markup(kb_nav())
+            except Exception:
+                markup = None
+            if markup is None:          # không dựng được bàn phím thì thôi
+                return
+        else:
+            markup = ReplyKeyboardRemove()
+        try:
+            sent = await self.app.bot.send_message(
+                chat_id=chat_id, text="·", reply_markup=markup,
+                disable_notification=True)
+        except Exception as e:
+            log.debug("khong doi duoc ban phim duoi o nhap: %s", e)
+            return
+        await asyncio.sleep(0.7)
+        try:
+            await self.app.bot.delete_message(chat_id=chat_id,
+                                              message_id=sent.message_id)
+        except Exception:
+            pass
+
     def send_photo(self, chat_id, photo, caption=None, reply_markup=None, **kwargs):
         ptb_markup = _to_ptb_markup(reply_markup)
         self.app.create_task(
@@ -178,6 +239,36 @@ class CrazyBotPTBAdapter:
                 reply_markup=ptb_markup,
             )
         )
+
+    def send_audio(self, chat_id, audio, caption=None, reply_markup=None,
+                   title=None, performer=None, duration=None, thumb=None,
+                   filename=None, **kwargs):
+        """Gửi file nhạc dạng audio (trình phát Telegram: nghe nền, tắt màn hình vẫn chạy)."""
+        ptb_markup = _to_ptb_markup(reply_markup)
+        thumb_arg = thumb
+        if thumb is not None:
+            try:
+                from telegram import InputFile
+                if isinstance(thumb, (bytes, bytearray)):
+                    thumb_arg = InputFile(bytes(thumb), filename="thumb.jpg")
+            except Exception:
+                thumb_arg = None
+        kwargs = dict(chat_id=chat_id, audio=audio, caption=caption,
+                      reply_markup=ptb_markup, title=title, performer=performer,
+                      duration=int(duration) if duration else None,
+                      thumbnail=thumb_arg)
+        if filename:
+            kwargs["filename"] = filename
+        self.app.create_task(self.app.bot.send_audio(**kwargs))
+
+    def send_voice(self, chat_id, voice, caption=None, reply_markup=None, **kwargs):
+        ptb_markup = _to_ptb_markup(reply_markup)
+        self.app.create_task(self.app.bot.send_voice(
+            chat_id=chat_id, voice=voice, caption=caption, reply_markup=ptb_markup))
+
+    def delete_message(self, chat_id, message_id):
+        self.app.create_task(self.app.bot.delete_message(
+            chat_id=chat_id, message_id=message_id))
 
     def reply_to(self, message, text, reply_markup=None, parse_mode=None, **kwargs):
         chat_id = getattr(getattr(message, "chat", None), "id", None)
@@ -241,6 +332,9 @@ class CrazyBotPTBAdapter:
         self.app.add_handler(MessageHandler(
             filters.PHOTO | filters.Document.ALL | filters.AUDIO | filters.VOICE,
             self._on_media))
+        # Mini App gửi tham số chỉnh ảnh về bot (Telegram.WebApp.sendData)
+        self.app.add_handler(MessageHandler(
+            filters.StatusUpdate.WEB_APP_DATA, self._on_webapp))
 
     def _make_fake_msg(self, update: Update, text: str = ""):
         msg = update.effective_message
@@ -333,6 +427,14 @@ class CrazyBotPTBAdapter:
             return
         if await self._dispatch_message(self._make_fake_msg(update, msg.text)):
             # bộ tool đã xử lý → chặn handler phía sau để không trả lời 2 lần
+            raise ApplicationHandlerStop
+
+    async def _on_webapp(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Dữ liệu trả về từ Mini App → chuyển cho tool tương ứng."""
+        msg = update.effective_message
+        if not msg:
+            return
+        if self.kit is not None and self.kit.handle_webapp(self._make_fake_msg(update, "")):
             raise ApplicationHandlerStop
 
     async def _on_media(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
