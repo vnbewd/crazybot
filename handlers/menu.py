@@ -56,7 +56,7 @@ async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if update.effective_chat.type == "private":
         try:
             await update.message.reply_text(
-                t(lang, "nav.ready"), reply_markup=kb_nav())
+                t(lang, "nav.ready"), reply_markup=kb_nav(lang))
         except Exception:
             log.exception("gửi bàn phím nav")
 

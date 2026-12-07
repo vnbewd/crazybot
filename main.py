@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import logging
+import shutil
 
 from telegram import BotCommand, BotCommandScopeDefault, Update
 from telegram.ext import (ApplicationBuilder, CallbackQueryHandler,
@@ -65,6 +66,17 @@ COMMANDS = {
 
 async def _post_init(app) -> None:
     """Đăng ký menu lệnh (nút ☰ bên trái ô nhập) cho cả 3 ngôn ngữ."""
+    # Báo rõ tool nào không nạp được (thiếu thư viện) để quản trị viên thấy ngay trong log
+    try:
+        from crazybot_tools.tools import MODULES, MISSING
+        log.info("Công cụ nạp được: %s/%s", len(MODULES),
+                 len(MODULES) + len(MISSING))
+        for name, why in MISSING.items():
+            log.warning("Tool KHÔNG nạp được: %s — %s", name, why)
+    except Exception:
+        log.exception("kiểm tra danh sách công cụ")
+    if not shutil.which("ffmpeg"):
+        log.warning("Máy chủ chưa có ffmpeg → các mục xuất video/GIF sẽ báo thiếu.")
     for code, items in COMMANDS.items():
         try:
             await app.bot.set_my_commands(

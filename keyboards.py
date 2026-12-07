@@ -4,26 +4,134 @@
 from telegram import (InlineKeyboardButton as B, InlineKeyboardMarkup as M,
                       KeyboardButton, ReplyKeyboardMarkup)
 
+import re
+
 import config
 
 from i18n import t, LANG_LABEL, LANGS
 
-# ───────── bàn phím cố định dưới ô nhập (☰ MENU · 🎮 GAMES · 🛠 TOOLS) ─────────
-# Nhãn giữ nguyên ở cả 3 ngôn ngữ để bấm lúc nào cũng khớp.
-NAV_MENU = "☰ MENU"
-NAV_GAMES = "🎮 GAMES"
-NAV_TOOLS = "🛠 TOOLS"
-NAV_TEXTS = (NAV_MENU, NAV_GAMES, NAV_TOOLS)
+# ───────── bàn phím cố định dưới ô nhập (lưới 3×3) ─────────
+# 3 hàng × 3 cột, 2 ô cuối để trống cho mục thêm sau.
+# Nhãn đổi theo ngôn ngữ của từng người; khi bấm thì nhận mọi biến thể cũ.
+NAV_ORDER = ("channel", "games", "tools", "group", "studio", "music", "mygroup")
+
+NAV_LABELS = {
+    "channel": {"vi": "Kênh", "en": "Channel", "zh": "频道"},
+    "games":   {"vi": "GAMES", "en": "GAMES", "zh": "GAMES"},
+    "tools":   {"vi": "TOOL", "en": "TOOLS", "zh": "工具"},
+    "group":   {"vi": "Nhóm", "en": "Group", "zh": "群组"},
+    "studio":  {"vi": "Sửa Ảnh và Video", "en": "Photo & Video", "zh": "修图与视频"},
+    "music":   {"vi": "Âm nhạc", "en": "Music", "zh": "音乐"},
+    "mygroup": {"vi": "Nhóm của tôi", "en": "My Group", "zh": "我的群"},
+}
+
+# nhãn cũ (trước khi đổi giao diện) — vẫn phải bấm được
+NAV_LEGACY = {
+    "channel": ("📢 Channel",),
+    "games": ("🎮 GAMES",),
+    "tools": ("🛠 TOOLS",),
+    "group": ("👥 Group",),
+    "studio": ("🎬 Sửa Ảnh và Video",),
+    "music": ("▶️ Music",),
+    "mygroup": ("👥 My Group",),
+}
+
+# giữ tên cũ cho chỗ khác đang import
+NAV_CHANNEL = NAV_LEGACY["channel"][0]
+NAV_GAMES = NAV_LEGACY["games"][0]
+NAV_TOOLS = NAV_LEGACY["tools"][0]
+NAV_GROUP = NAV_LEGACY["group"][0]
+NAV_STUDIO = NAV_LEGACY["studio"][0]
+NAV_MUSIC = NAV_LEGACY["music"][0]
+NAV_MYGROUP = NAV_LEGACY["mygroup"][0]
+
+# ô trống (chờ thêm mục mới) — dùng ký tự vô hình cho đúng thiết kế
+NAV_BLANK = "ᅠ"
+NAV_BLANK2 = "ᅠᅠ"
+
+_EMOJI_RE = re.compile(r"[^\w\s&]", re.UNICODE)
 
 
-def kb_nav() -> ReplyKeyboardMarkup:
-    """Hàng nút luôn hiện ở đáy khung chat (thay cho bàn phím gõ)."""
+def norm_nav(text: str) -> str:
+    """Chuẩn hoá nhãn: bỏ emoji, gộp khoảng trắng, viết hoa."""
+    return " ".join(_EMOJI_RE.sub("", (text or "")).split()).upper()
+
+
+def nav_label(key: str, lang: str = "vi") -> str:
+    """Nhãn hiển thị của một mục theo ngôn ngữ người dùng."""
+    try:
+        val = t(lang, f"nav.k_{key}")
+        if val and val != f"nav.k_{key}":
+            return val
+    except Exception:
+        pass
+    return NAV_LABELS.get(key, {}).get(lang) or NAV_LABELS.get(key, {}).get("vi", key)
+
+
+def nav_labels(lang: str = "vi") -> list[str]:
+    return [nav_label(k, lang) for k in NAV_ORDER]
+
+
+def _fold(text: str) -> str:
+    """Bỏ dấu tiếng Việt để so khớp mềm ("Sửa" ~ "Sua")."""
+    import unicodedata
+    s = unicodedata.normalize("NFD", text or "")
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    s = s.replace("đ", "d").replace("Đ", "D")
+    return " ".join(s.split()).upper()
+
+
+def nav_key_of(text: str) -> str:
+    """Trả về key của mục trong lưới (hoặc ""). Nhận cả nhãn cũ."""
+    want = norm_nav(text)
+    if not want:
+        return ""
+    for key in NAV_ORDER:
+        for lang in ("vi", "en", "zh"):
+            if norm_nav(NAV_LABELS[key][lang]) == want:
+                return key
+        for old in NAV_LEGACY.get(key, ()):
+            if norm_nav(old) == want:
+                return key
+        # nhãn trong file ngôn ngữ (nếu chủ bot tự sửa)
+        for lang in LANGS:
+            if norm_nav(nav_label(key, lang)) == want:
+                return key
+    # Lớp dự phòng: so khớp không phân biệt dấu. Có máy/ bàn phím gửi lên nhãn
+    # bị mất dấu ("Sua Anh va Video"), nếu so khớp cứng thì bấm nút sẽ im lặng.
+    folded = _fold(want)
+    if folded:
+        for key in NAV_ORDER:
+            for cand in ([NAV_LABELS[key][l] for l in ("vi", "en", "zh")]
+                         + list(NAV_LEGACY.get(key, ()))
+                         + [nav_label(key, l) for l in LANGS]):
+                if _fold(norm_nav(cand)) == folded:
+                    return key
+    return ""
+
+
+NAV_TEXTS = tuple({norm_nav(v) for key in NAV_ORDER
+                   for v in list(NAV_LABELS[key].values()) + list(NAV_LEGACY[key])
+                   + [nav_label(key, l) for l in LANGS]})
+
+
+def kb_nav(lang: str = "vi") -> ReplyKeyboardMarkup:
+    """Lưới nút luôn hiện ở đáy khung chat (thay cho bàn phím gõ).
+
+    Hàng 1: Kênh · GAMES · TOOL
+    Hàng 2: Nhóm · Sửa Ảnh và Video · Âm nhạc
+    Hàng 3: Nhóm của tôi · (trống) · (trống)
+    """
+    lb = nav_labels(lang)
     return ReplyKeyboardMarkup(
-        [[KeyboardButton(NAV_MENU), KeyboardButton(NAV_GAMES),
-          KeyboardButton(NAV_TOOLS)]],
+        [
+            [KeyboardButton(lb[0]), KeyboardButton(lb[1]), KeyboardButton(lb[2])],
+            [KeyboardButton(lb[3]), KeyboardButton(lb[4]), KeyboardButton(lb[5])],
+            [KeyboardButton(lb[6]), KeyboardButton(NAV_BLANK), KeyboardButton(NAV_BLANK2)],
+        ],
         resize_keyboard=True,
         is_persistent=True,
-        input_field_placeholder="☰ MENU · 🎮 GAMES · 🛠 TOOLS",
+        input_field_placeholder=" · ".join(lb[:6]),
     )
 
 

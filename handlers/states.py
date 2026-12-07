@@ -110,7 +110,7 @@ async def cmd_menu(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if update.effective_chat.type == "private":      # gắn lại hàng ☰ MENU · 🎮 GAMES · 🛠 TOOLS
         from keyboards import kb_nav
         try:
-            await update.message.reply_text("⌨️", reply_markup=kb_nav())
+            await update.message.reply_text("⌨️", reply_markup=kb_nav(lang))
         except Exception:
             pass
     await update.message.reply_text(main_text(u.id, lang),

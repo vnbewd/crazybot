@@ -1,7 +1,7 @@
-# Crazybot — bot Telegram đa năng (menu + 13 công cụ + quản lý nhóm)
+# Crazybot — bot Telegram đa năng (menu + 14 công cụ + quản lý nhóm)
 
 Bot Telegram viết bằng **python-telegram-bot 21**, giao diện nút bấm, 3 ngôn ngữ **vi / en / zh**,
-đi kèm bộ 13 công cụ (PDF, ảnh, QR, chữ, tính toán, vòng quay, quiz, báo giá…) chạy chung trong một bot.
+đi kèm bộ 14 công cụ (PDF, ảnh, **video**, QR, chữ, tính toán, vòng quay, quiz, báo giá…) chạy chung trong một bot.
 
 ## 1. Tính năng
 
@@ -16,14 +16,14 @@ Bot Telegram viết bằng **python-telegram-bot 21**, giao diện nút bấm, 3
 | ✨ Trò chuyện mới | Xoá phiên đang dở, giữ file & trí nhớ |
 | 🗑 Xoá hết | Xác nhận 2 bước, **không trừ điểm trong ví** |
 | 📣 Báo lỗi / Góp ý | Gửi thẳng tới admin kèm mã đơn |
-| 🛠 Công cụ | Mở bộ 11 tool (có nút đóng riêng) |
+| 🛠 Công cụ | Mở bộ 14 tool (có nút đóng riêng) |
 | 👥 Quản lý nhóm | Cài welcome / nội quy / từ cấm / chống spam cho từng nhóm |
 | 🌐 Ngôn ngữ | Đổi vi / en / zh, lưu vào DB, cập nhật ngay cả nút bấm |
 
 **Trong nhóm:** welcome thành viên mới, lọc từ cấm, chống spam (nhắc nhở + tự xoá),
 `/setup` để đăng ký nhóm, `/rules` `/welcome` `/ban` `/antispam`.
 
-**Bộ công cụ:** 13 tool nhóm A–D (PDF, ảnh, QR, caption, văn bản, tính toán, ngày tháng,
+**Bộ công cụ:** 14 tool nhóm A–E (PDF, ảnh, video, QR, caption, văn bản, tính toán, ngày tháng,
 vòng quay, quiz, card, báo giá) — nhận file gửi tới khi đang ở giữa luồng.
 
 ## 2. Cài đặt
@@ -56,7 +56,7 @@ Kiểm thử (không cần token thật, không gọi mạng):
 
 ```bash
 python smoke_test.py                  # bấm thử toàn bộ nút + nghiệp vụ
-python -m crazybot_tools.selftest     # tự kiểm tra 11 tool
+python -m crazybot_tools.selftest     # tự kiểm tra 14 tool
 ```
 
 ## 3. Cấu hình — `config.py`

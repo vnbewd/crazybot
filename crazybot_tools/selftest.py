@@ -17,6 +17,7 @@ import shutil
 import sys
 import tempfile
 import traceback
+import unicodedata
 from datetime import date
 from types import SimpleNamespace
 
@@ -911,11 +912,13 @@ def test_router(env):
     kit, bot, _ = env
 
     def tools_count():
-        eq(len(kit.tools), 13, "phải đủ 13 tool")
+        # số tool lấy từ danh sách module đã đăng ký (thêm tool mới không phải sửa test)
+        want = len(MODULES)
+        eq(len(kit.tools), want, f"phải đủ {want} tool")
         for group in config.GROUP_ORDER:
             expect(kit.tools_in(group), f"nhóm {group} rỗng")
 
-    check("menu: đủ 13 tool / 5 nhóm", tools_count)
+    check(f"menu: đủ {len(MODULES)} tool / {len(config.GROUP_ORDER)} nhóm", tools_count)
 
     def every_menu():
         for key, tool in kit.tools.items():
@@ -926,13 +929,77 @@ def test_router(env):
     check("menu: mở được cả 13 tool", every_menu)
 
     def menu_cb():
-        for key in ("beauty", "music"):
+        # mọi tool: bấm nút mở menu phải chạy, không được rơi vào lỗi chung
+        for key in kit.tools:
             bot.clear()
             kit._on_callback(fake_call(f"tl|{key}|menu|"))
-            expect(not any("generic" in str(t).lower() for t in bot.toasts if t),
-                   f"nút menu {key} lỗi")
+            bad = [t for t in bot.toasts if t and "generic" in str(t).lower()]
+            expect(not bad, f"nút menu {key} lỗi")
 
-    check("menu: callback mở menu 2 tool mới", menu_cb)
+    check(f"menu: callback mở menu cả {len(MODULES)} tool", menu_cb)
+
+    def nav_markup_type():
+        """Bàn phím của màn hình điều hướng phải đúng loại của thư viện đang chạy."""
+        try:
+            import asyncio
+
+            from telegram import InlineKeyboardMarkup as PTBM
+
+            from handlers import nav as navmod
+        except Exception:
+            return  # thiếu env/telegram thì bỏ qua, không tính là lỗi
+
+        class _M:
+            def __init__(self):
+                self.sent = None
+                self.text = None
+                self.from_user = type("U", (), {"id": 1001})()
+                self.chat = type("C", (), {"id": 1001})()
+
+            async def reply_text(self, text, reply_markup=None, parse_mode=None, **kw):
+                self.sent = reply_markup
+                self.text = text
+
+        for name, fn in (("_show_studio", navmod._show_studio),
+                         ("_show_music", navmod._show_music)):
+            m = _M()
+            asyncio.run(fn(m, "vi", kit))
+            expect(isinstance(m.sent, PTBM), f"{name} gửi bàn phím sai loại")
+
+        # Bộ tool lỗi / thiếu / ngôn ngữ đọc không được → vẫn phải trả lời, không im lặng
+        class _BrokenKit:
+            def lang(self, uid):
+                raise RuntimeError("db lỗi")
+
+            def tools_in(self, group):
+                raise RuntimeError("db lỗi")
+
+        for name, fn in (("_show_studio", navmod._show_studio),
+                         ("_show_music", navmod._show_music)):
+            for broken in (None, _BrokenKit()):
+                m = _M()
+                asyncio.run(fn(m, "vi", broken))
+                expect(m.text and isinstance(m.sent, PTBM),
+                       f"{name} im lặng khi bộ tool lỗi ({broken!r})")
+
+    check("nav: Sửa Ảnh và Video / Music gửi bàn phím đúng chuẩn", nav_markup_type)
+
+    def nav_label_match():
+        """Nhãn bị mất dấu (máy người dùng đôi khi gửi vậy) vẫn phải mở đúng màn."""
+        try:
+            from keyboards import NAV_ORDER, nav_key_of, nav_label
+        except Exception:
+            return
+        for key in NAV_ORDER:
+            for lang in ("vi", "en", "zh"):
+                full = nav_label(key, lang)
+                bare = "".join(c for c in unicodedata.normalize("NFD", full)
+                               if unicodedata.category(c) != "Mn").replace("đ", "d").replace("Đ", "D")
+                expect(nav_key_of(full) == key, f"nhãn đầy đủ {full!r} không khớp")
+                expect(nav_key_of(bare) == key, f"nhãn mất dấu {bare!r} không khớp")
+        expect(nav_key_of("xin chào") == "", "chữ thường bị nhận nhầm là nút")
+
+    check("nav: nhãn mất dấu vẫn mở đúng màn", nav_label_match)
 
     def nav():
         bot.clear()

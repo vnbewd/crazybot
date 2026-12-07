@@ -23,6 +23,11 @@ INVITE_REWARD_POINTS = 99999999999
 # Mốc hiển thị thanh tiến độ trong màn "Điểm & tiến độ"
 INVITE_GOAL = 99999999999
 
+# ---------- Kenh thong bao (nut "Channel" tren luoi nut cua bot) ----------
+# Dien link kenh cua ban, vi du: https://t.me/kenh_cua_ban
+CHANNEL_URL = os.getenv("CHANNEL_URL", "")
+CHANNEL_TITLE = os.getenv("CHANNEL_TITLE", "CrazyTop VN")
+
 TIMEZONE = "Asia/Ho_Chi_Minh"
 DAILY_RESET_HOUR = 0                   # 0 = nửa đêm giờ VN
 

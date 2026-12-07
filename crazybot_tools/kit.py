@@ -13,6 +13,7 @@ Mỗi tool chỉ lo đúng việc của nó.
 """
 from __future__ import annotations
 
+import inspect
 import logging
 import os
 import re
@@ -122,7 +123,23 @@ class Kit:
         self.tools[tool.key] = tool
 
     def add_cb(self, tool_key: str, action: str, fn: Callable) -> None:
-        self._cbs[(tool_key, action)] = fn
+        if self._wants_payload(fn):
+            self._cbs[(tool_key, action)] = fn
+        else:
+            self._cbs[(tool_key, action)] = lambda k, c, p: fn(k, c)
+
+    @staticmethod
+    def _wants_payload(fn: Callable) -> bool:
+        """Handler nhận payload không? menu(kit, call) hay menu(kit, call, payload)."""
+        try:
+            params = inspect.signature(fn).parameters
+        except (TypeError, ValueError):
+            return True
+        pos = [p for p in params.values()
+               if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
+        if any(p.kind == p.VAR_POSITIONAL for p in params.values()):
+            return True
+        return len(pos) >= 3
 
     def add_step(self, step: str, fn: Callable) -> None:
         self._steps[step] = fn
@@ -438,7 +455,13 @@ class Kit:
     def download(self, msg) -> tuple[str, str]:
         """Tải file/ảnh người dùng gửi. Trả (đường dẫn tạm, tên gốc)."""
         file_id, name = None, ""
-        if msg.document:
+        if getattr(msg, "video", None):
+            file_id = msg.video.file_id
+            name = msg.video.file_name or "video.mp4"
+        elif getattr(msg, "animation", None):
+            file_id = msg.animation.file_id
+            name = msg.animation.file_name or "anim.mp4"
+        elif msg.document:
             file_id, name = msg.document.file_id, msg.document.file_name or "file"
         elif msg.photo:
             file_id, name = msg.photo[-1].file_id, "photo.jpg"

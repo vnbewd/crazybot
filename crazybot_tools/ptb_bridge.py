@@ -330,7 +330,8 @@ class CrazyBotPTBAdapter:
         self.app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, self._on_text))
         # ⚠️ Thiếu cái này thì mọi tool cần file (PDF, ảnh, QR...) không nhận được gì.
         self.app.add_handler(MessageHandler(
-            filters.PHOTO | filters.Document.ALL | filters.AUDIO | filters.VOICE,
+            filters.PHOTO | filters.Document.ALL | filters.AUDIO | filters.VOICE
+            | filters.VIDEO | filters.ANIMATION,
             self._on_media))
         # Mini App gửi tham số chỉnh ảnh về bot (Telegram.WebApp.sendData)
         self.app.add_handler(MessageHandler(
