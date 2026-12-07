@@ -1,0 +1,43 @@
+{
+  "screen.main.title": "*CrazyTop* — I'm listening.",
+  "screen.main.body": "Points: *{points}*   ·   Today's gift: {daily_status}\n\nPick one:",
+  "screen.main.daily_ready": "not claimed 🎁",
+  "screen.main.daily_done": "claimed ✅",
+
+  "screen.daily.title": "🎁 *Daily gift*",
+  "screen.daily.body": "I've set aside *{daily_points}* points for you today.\nClaim now?",
+  "screen.daily.done": "Already claimed today ✅\nReopens: {next_daily}",
+  "screen.daily.just_claimed": "Done ✅ *{n}* points added.\n\nBalance: *{points}* points\nReopens: {next_daily}",
+
+  "screen.lang.title": "🌐 *Language*",
+  "screen.lang.body": "Current: *{current}*\nSwitch to:",
+
+  "btn.invite": "🎟 Invite link",
+  "btn.points": "📊 Points & progress",
+  "btn.topup": "💎 Top up",
+  "btn.daily": "🎁 Daily gift",
+  "btn.daily_done": "🎁 Gift: claimed ✅",
+  "btn.tools": "🛠 Tools",
+  "btn.group": "👥 Group management",
+  "btn.newchat": "🧠 New chat",
+  "btn.lang": "🌐 Language",
+  "btn.feedback": "🐞 Report / Feedback",
+  "btn.wipe": "🗑 Wipe all",
+  "btn.back": "⬅️ Back to menu",
+  "btn.cancel": "⬅️ Cancel",
+  "btn.copy": "📋 Copy link",
+  "btn.share": "📤 Share",
+  "btn.claim": "✅ Claim now",
+  "btn.newchat_ok": "✅ Start new",
+  "btn.wipe_ok": "🗑 Wipe all",
+  "btn.wipe_really": "🗑 Wipe for real",
+  "btn.write": "✍️ Write now",
+
+  "toast.lang_changed": "Language changed ✅",
+  "toast.daily_ok": "+{n} points. Come back tomorrow.",
+  "toast.daily_already": "Already claimed today. Come back tomorrow!",
+  "toast.daily_private": "Message me privately to claim (not in groups).",
+  "toast.wipe_done": "Done. I've wiped everything.",
+  "toast.newchat_done": "Fresh thread. Files and memory stay intact.",
+  "toast.only_admin": "Only admins can open this section."
+}

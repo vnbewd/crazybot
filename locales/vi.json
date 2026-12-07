@@ -1,0 +1,43 @@
+{
+  "screen.main.title": "*CrazyTop* — Ta nghe đây.",
+  "screen.main.body": "Điểm: *{points}*   ·   Quà hôm nay: {daily_status}\n\nMuốn gì thì bấm:",
+  "screen.main.daily_ready": "chưa nhận 🎁",
+  "screen.main.daily_done": "đã nhận ✅",
+
+  "screen.daily.title": "🎁 *Quà mỗi ngày*",
+  "screen.daily.body": "Hôm nay Ta để dành cho bạn *{daily_points}* điểm.\nNhận luôn không?",
+  "screen.daily.done": "Hôm nay nhận rồi ✅\nMai mở lại: {next_daily}",
+  "screen.daily.just_claimed": "Xong ✅ Ta đã cộng *{n}* điểm.\n\nVí hiện tại: *{points}* điểm\nMai mở lại: {next_daily}",
+
+  "screen.lang.title": "🌐 *Ngôn ngữ*",
+  "screen.lang.body": "Ta đang nói: *{current}*\nĐổi sang:",
+
+  "btn.invite": "🎟 Link mời",
+  "btn.points": "📊 Điểm & tiến độ",
+  "btn.topup": "💎 Nạp điểm",
+  "btn.daily": "🎁 Quà mỗi ngày",
+  "btn.daily_done": "🎁 Quà: đã nhận ✅",
+  "btn.tools": "🛠 Công cụ",
+  "btn.group": "👥 Quản lý nhóm",
+  "btn.newchat": "🧠 Trò chuyện mới",
+  "btn.lang": "🌐 Ngôn ngữ",
+  "btn.feedback": "🐞 Báo lỗi / Góp ý",
+  "btn.wipe": "🗑 Xoá hết",
+  "btn.back": "⬅️ Về menu",
+  "btn.cancel": "⬅️ Huỷ",
+  "btn.copy": "📋 Copy link",
+  "btn.share": "📤 Chia sẻ",
+  "btn.claim": "✅ Nhận ngay",
+  "btn.newchat_ok": "✅ Tạo mới",
+  "btn.wipe_ok": "🗑 Xoá hết",
+  "btn.wipe_really": "🗑 Xoá thật",
+  "btn.write": "✍️ Viết luôn",
+
+  "toast.lang_changed": "Đã đổi ngôn ngữ ✅",
+  "toast.daily_ok": "Đã cộng {n} điểm. Mai quay lại nhé.",
+  "toast.daily_already": "Hôm nay nhận rồi. Mai quay lại nhé!",
+  "toast.daily_private": "Nhắn riêng Ta để nhận quà nhé (không nhận trong nhóm).",
+  "toast.wipe_done": "Xong. Ta quên hết rồi.",
+  "toast.newchat_done": "Mạch mới. File và trí nhớ vẫn còn nguyên.",
+  "toast.only_admin": "Chỉ quản trị viên mới mở được mục này."
+}

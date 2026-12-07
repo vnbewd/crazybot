@@ -1,0 +1,43 @@
+{
+  "screen.main.title": "*CrazyTop* —— 我在听。",
+  "screen.main.body": "积分：*{points}*   ·   今日礼物：{daily_status}\n\n想要什么，点一下：",
+  "screen.main.daily_ready": "未领取 🎁",
+  "screen.main.daily_done": "已领取 ✅",
+
+  "screen.daily.title": "🎁 *每日礼物*",
+  "screen.daily.body": "今天给你留了 *{daily_points}* 积分。\n现在领？",
+  "screen.daily.done": "今天已经领过了 ✅\n下次开启：{next_daily}",
+  "screen.daily.just_claimed": "好了 ✅ 已加 *{n}* 积分。\n\n当前余额：*{points}* 积分\n下次开启：{next_daily}",
+
+  "screen.lang.title": "🌐 *语言*",
+  "screen.lang.body": "当前：*{current}*\n切换到：",
+
+  "btn.invite": "🎟 邀请链接",
+  "btn.points": "📊 积分与进度",
+  "btn.topup": "💎 充值",
+  "btn.daily": "🎁 每日礼物",
+  "btn.daily_done": "🎁 今日已领 ✅",
+  "btn.tools": "🛠 工具",
+  "btn.group": "👥 群组管理",
+  "btn.newchat": "🧠 新对话",
+  "btn.lang": "🌐 语言",
+  "btn.feedback": "🐞 报错 / 反馈",
+  "btn.wipe": "🗑 全部清空",
+  "btn.back": "⬅️ 返回菜单",
+  "btn.cancel": "⬅️ 取消",
+  "btn.copy": "📋 复制链接",
+  "btn.share": "📤 分享",
+  "btn.claim": "✅ 立即领取",
+  "btn.newchat_ok": "✅ 新建对话",
+  "btn.wipe_ok": "🗑 全部清空",
+  "btn.wipe_really": "🗑 确认清空",
+  "btn.write": "✍️ 立即填写",
+
+  "toast.lang_changed": "语言已切换 ✅",
+  "toast.daily_ok": "已加 {n} 积分，明天再来。",
+  "toast.daily_already": "今天已经领过啦，明天再来！",
+  "toast.daily_private": "请私聊我领取（群里不能领）。",
+  "toast.wipe_done": "好了，我已经全部清空了。",
+  "toast.newchat_done": "已开启新对话，文件和长期记忆保留。",
+  "toast.only_admin": "只有管理员才能打开此项。"
+}
