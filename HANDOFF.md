@@ -64,3 +64,34 @@ D:\crazybot\
     ├── data\
     ├── utils\
     └── tools\
+---
+
+## 4. Cập nhật 07/12/2026 (tối) — hoàn thiện
+
+**Đã thêm**
+* `handlers/screens.py` + `keyboards.py`: 8 màn còn thiếu — `m:invite`, `m:points`, `m:topup`,
+  `m:newchat`, `m:wipe`, `m:feedback`, `m:tools`, `m:group` (kèm thẻ nhóm, duyệt nạp điểm).
+* `handlers/helpers.py`: tiện ích chung (định dạng số, thanh tiến độ, cộng thưởng mời).
+* `handlers/fallback.py`: lưới an toàn — chữ lạ → gợi ý mở menu, nút cũ → toast, lỗi → báo nhẹ + log.
+* `main.py`: `error_handler`, `post_init` đăng ký menu lệnh Telegram cho vi/en/zh,
+  handler nhóm 9 cho fallback. Bộ tool đã xử lý tin thì `ApplicationHandlerStop` (không trả lời 2 lần).
+* `.gitignore` chặn thêm `*.sqlite3*`, `*.log`, `._tmp/`; đã bỏ `crazytop_tools.sqlite3` khỏi repo.
+* Thêm `requirements.txt`, `.env.example`, `README.md`.
+
+**Giao diện**
+* Danh sách ngôn ngữ có nút **☰ MENU** đóng (giống thẻ chính).
+* Bộ công cụ có nút đóng ở góc phải, quay về `tl|core|home|`.
+* Hàng nút cân lại: không còn nút nào một mình chiếm cả hàng; tối đa 2 nút/hàng.
+* `btn.menu_close` đổi thành **☰ MENU** (trước là chữ bị lỗi font).
+
+**Điền cấu hình** (`config.py`): quà ngày 20.000 · mời 20.000/lượt · mốc 10 · 5 gói nạp 20k–500k.
+
+**Sửa lỗi**
+* `db.wipe_user` xoá luôn dòng `users` → mất sạch điểm. Giờ giữ ví **và** lượt quà hôm nay
+  (tránh cày điểm bằng cách xoá rồi nhận lại); xoá mời/nạp/góp ý/phiên.
+* Nút "Công cụ" trước đây không phản hồi (bridge chỉ bắt `^tl|`) → đã bắt thêm `m:tools|m:congcu`.
+* `set_my_commands` + cảnh báo thiếu `job-queue` (nhắc xoá tin spam) → đã ghim trong requirements.
+
+**Kiểm thử:** `python smoke_test.py` → ✅ mọi nút có phản hồi + 5 test nghiệp vụ
+(mời 2 chiều, chặn mời trùng, quà ngày lần 2, xoá dữ liệu giữ điểm, từ cấm, chống spam).
+`python -m crazybot_tools.selftest` → PASS.

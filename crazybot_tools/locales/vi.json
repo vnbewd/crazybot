@@ -37,6 +37,8 @@
   "biz.report.result": "📊 <b>Sổ thu chi</b>\n\n<b>Hôm nay</b>\n• Thu: {tin}\n• Chi: {tout}\n• Còn: <b>{tbal}</b>\n\n<b>Tháng này</b> ({count} khoản)\n• Thu: {min}\n• Chi: {mout}\n• Còn: <b>{mbal}</b>\n\n<b>Gần đây</b>\n{detail}",
   "btn.back": "‹ Quay lại",
   "btn.cancel": "✖ Hủy",
+  "btn.close": "❌ Đóng",
+  "btn.home": "🏠 Menu chính",
   "btn.lang_short": "🌐 Ngôn ngữ",
   "calc.btn.compound": "📈 Lãi kép",
   "calc.btn.electric": "💡 Tiền điện",

@@ -5,8 +5,8 @@ import logging
 from typing import Callable, Optional
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
-from telegram.ext import (
-    Application,
+from telegram.ext import (Application,
+    ApplicationHandlerStop,
     CallbackQueryHandler,
     CommandHandler,
     ContextTypes,
@@ -33,14 +33,30 @@ class _FakeChat:
 
 
 class _FakeMessage:
-    def __init__(self, message_id: int, chat_id: int, user_id: int, text: str = ""):
+    """Tin nhắn giả để bộ tool (kiểu telebot) đọc được tin thật của PTB."""
+
+    def __init__(self, message_id: int, chat_id: int, user_id: int, text: str = "",
+                 src=None, chat_type: str = "private"):
         self.message_id = message_id
-        self.chat = _FakeChat(chat_id)
+        self.chat = _FakeChat(chat_id, chat_type)
         self.from_user = _FakeUser(user_id)
         self.text = text
-        self.caption = None
-        self.document = None
-        self.photo = None
+        self.caption = getattr(src, "caption", None) if src is not None else None
+        # ⚠️ Bắt buộc copy: bộ tool cần .document/.photo/.audio/.voice để tải file
+        self.document = getattr(src, "document", None) if src is not None else None
+        self.photo = getattr(src, "photo", None) if src is not None else None
+        self.audio = getattr(src, "audio", None) if src is not None else None
+        self.voice = getattr(src, "voice", None) if src is not None else None
+        self.video = getattr(src, "video", None) if src is not None else None
+
+
+class _FakeFile:
+    """Kết quả get_file của telebot: chỉ cần file_path + file_size."""
+
+    def __init__(self, file_path: str, file_size: int = 0):
+        self.file_path = file_path
+        self.file_size = file_size
+        self.file_id = ""
 
 
 class _FakeCallbackQuery:
@@ -168,11 +184,40 @@ class CrazyBotPTBAdapter:
         if chat_id is not None:
             self.send_message(chat_id, text, reply_markup=reply_markup, parse_mode=parse_mode)
 
+    # ─────────── tải file người dùng gửi ───────────
+    # Bộ tool chạy kiểu đồng bộ (telebot), nên gọi thẳng Bot API bằng urllib
+    # thay vì chờ vòng lặp async — nếu không sẽ kẹt vòng lặp của PTB.
+    def _token(self) -> str:
+        bot = self.app.bot
+        token = getattr(bot, "token", None) or getattr(bot, "_token", None) or ""
+        return str(token)
+
+    def _api(self, method: str, **params) -> dict:
+        from urllib.parse import urlencode
+        from urllib.request import urlopen
+        import json
+
+        token = self._token()
+        if not token:
+            raise RuntimeError("Không lấy được token bot")
+        url = f"https://api.telegram.org/bot{token}/{method}?{urlencode(params)}"
+        with urlopen(url, timeout=30) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        if not data.get("ok"):
+            raise RuntimeError(data.get("description") or "Telegram API lỗi")
+        return data["result"]
+
     def get_file(self, file_id):
-        raise RuntimeError("Vui long gui file/anh truc tiep de xu ly tren ban cau noi crazybot.")
+        info = self._api("getFile", file_id=file_id)
+        return _FakeFile(info.get("file_path", ""), int(info.get("file_size") or 0))
 
     def download_file(self, file_path):
-        raise RuntimeError("Vui long gui file/anh truc tiep de xu ly tren ban cau noi crazybot.")
+        from urllib.request import urlopen
+
+        token = self._token()
+        url = f"https://api.telegram.org/file/bot{token}/{file_path}"
+        with urlopen(url, timeout=120) as r:
+            return r.read()
 
     def _register_kit_handlers(self):
         if self.kit is not None and hasattr(self.kit, "setup") and callable(self.kit.setup):
@@ -188,7 +233,14 @@ class CrazyBotPTBAdapter:
         self.app.add_handler(CommandHandler("huy", self._cmd_cancel))
         self.app.add_handler(CommandHandler("cancel", self._cmd_cancel))
         self.app.add_handler(CallbackQueryHandler(self._on_callback, pattern=r"^tl\|"))
+        # ⚠️ Trước đây chỉ có ^tl\| nên nút "🛠 Công cụ" (m:tools) bấm không phản hồi.
+        self.app.add_handler(CallbackQueryHandler(
+            self._on_callback, pattern=r"^m:(tools|congcu)$"))
         self.app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, self._on_text))
+        # ⚠️ Thiếu cái này thì mọi tool cần file (PDF, ảnh, QR...) không nhận được gì.
+        self.app.add_handler(MessageHandler(
+            filters.PHOTO | filters.Document.ALL | filters.AUDIO | filters.VOICE,
+            self._on_media))
 
     def _make_fake_msg(self, update: Update, text: str = ""):
         msg = update.effective_message
@@ -198,7 +250,9 @@ class CrazyBotPTBAdapter:
             message_id=msg.message_id if msg else 0,
             chat_id=chat.id if chat else 0,
             user_id=user.id if user else 0,
-            text=text or (msg.text if msg and msg.text else ""),
+            text=text or (msg.text if msg and msg.text else "") or (msg.caption if msg else ""),
+            src=msg,
+            chat_type=(chat.type if chat else "private"),
         )
 
     def _dispatch_command(self, fake_msg: _FakeMessage, target_names: set[str]) -> bool:
@@ -251,6 +305,8 @@ class CrazyBotPTBAdapter:
             chat_id=msg.chat.id if msg and msg.chat else 0,
             user_id=user.id if user else 0,
             text=msg.text if msg and msg.text else "",
+            src=msg,
+            chat_type=(msg.chat.type if msg and msg.chat else "private"),
         )
         fake_cq = _FakeCallbackQuery(cq.id, fake_user, fake_msg, cq.data or "")
         for pred, fn in self.callback_handlers:
@@ -261,19 +317,38 @@ class CrazyBotPTBAdapter:
             except Exception as e:
                 log.exception("Loi xu ly callback crazybot_tools: %s", e)
 
-    async def _on_text(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        msg = update.effective_message
-        if not msg or not msg.text:
-            return
-        fake_msg = self._make_fake_msg(update, msg.text)
+    async def _dispatch_message(self, fake_msg: _FakeMessage) -> bool:
         for _, _, pred, fn in self.message_handlers:
             try:
                 if pred is not None and pred(fake_msg):
                     fn(fake_msg)
-                    return
+                    return True
             except Exception as e:
                 log.exception("Loi xu ly tin nhan crazybot_tools: %s", e)
+        return False
+
+    async def _on_text(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        msg = update.effective_message
+        if not msg or not msg.text:
+            return
+        if await self._dispatch_message(self._make_fake_msg(update, msg.text)):
+            # bộ tool đã xử lý → chặn handler phía sau để không trả lời 2 lần
+            raise ApplicationHandlerStop
+
+    async def _on_media(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Ảnh / file / ghi âm → chuyển cho bộ tool khi người dùng đang ở giữa luồng."""
+        msg = update.effective_message
+        if not msg:
+            return
+        if await self._dispatch_message(self._make_fake_msg(update, msg.caption or "")):
+            raise ApplicationHandlerStop
 
 
 def attach_to_crazybot(app: Application, brand_name: str = "crazybot", llm: Optional[Callable] = None) -> CrazyBotPTBAdapter:
-    return CrazyBotPTBAdapter(app=app, brand_name=brand_name, llm=llm)
+    adapter = CrazyBotPTBAdapter(app=app, brand_name=brand_name, llm=llm)
+    # để handler khác (xoá phiên, trò chuyện mới) xoá được state của bộ tool
+    try:
+        app.bot_data["ct_kit"] = adapter.kit
+    except Exception:
+        pass
+    return adapter

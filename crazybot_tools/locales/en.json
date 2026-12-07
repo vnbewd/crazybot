@@ -37,6 +37,8 @@
   "biz.report.result": "📊 <b>Ledger</b>\n\n<b>Today</b>\n• In: {tin}\n• Out: {tout}\n• Net: <b>{tbal}</b>\n\n<b>This month</b> ({count} entries)\n• In: {min}\n• Out: {mout}\n• Net: <b>{mbal}</b>\n\n<b>Recent</b>\n{detail}",
   "btn.back": "‹ Back",
   "btn.cancel": "✖ Cancel",
+  "btn.close": "❌ Close",
+  "btn.home": "🏠 Main menu",
   "btn.lang_short": "🌐 Language",
   "calc.btn.compound": "📈 Compound",
   "calc.btn.electric": "💡 Electricity",

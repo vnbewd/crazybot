@@ -37,6 +37,8 @@
   "biz.report.result": "📊 <b>收支账本</b>\n\n<b>今天</b>\n• 收入：{tin}\n• 支出：{tout}\n• 结余：<b>{tbal}</b>\n\n<b>本月</b>（{count} 笔）\n• 收入：{min}\n• 支出：{mout}\n• 结余：<b>{mbal}</b>\n\n<b>最近</b>\n{detail}",
   "btn.back": "‹ 返回",
   "btn.cancel": "✖ 取消",
+  "btn.close": "❌ 关闭",
+  "btn.home": "🏠 主菜单",
   "btn.lang_short": "🌐 语言",
   "calc.btn.compound": "📈 复利",
   "calc.btn.electric": "💡 电费",

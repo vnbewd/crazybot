@@ -109,6 +109,8 @@ class Kit:
 
         if claim_menu:
             b.callback_query_handler(func=lambda c: c.data in ("m:tools", "m:congcu"))(self._on_menu_click)
+        # Nút ❌ Đóng của bộ tool: xoá tin nhắn cho gọn
+        b.callback_query_handler(func=lambda c: c.data == "m:close")(self._on_close)
 
         self._installed = True
         self.store.purge_old_states(config.STATE_TTL_SEC)
@@ -136,7 +138,14 @@ class Kit:
         return i18n.t(lang, key, **kw)
 
     # ═══════════════════════════ gửi tin ═══════════════════════════
+    def _lang_of_chat(self, chat_id) -> str:
+        try:
+            return i18n.normalize(self.store.get_lang(int(chat_id)) or self.default_lang)
+        except Exception:
+            return i18n.normalize(self.default_lang)
+
     def send(self, chat_id: int, text: str, kb=None, parse_mode: str = "HTML") -> None:
+        kb = ui.with_close(self._lang_of_chat(chat_id), kb)
         for part in chunk(text, config.MAX_TEXT_SEND):
             try:
                 self.bot.send_message(chat_id, part, reply_markup=kb, parse_mode=parse_mode,
@@ -148,6 +157,7 @@ class Kit:
         """Sửa tin nhắn đang có; không sửa được (quá cũ / y hệt) thì gửi tin mới."""
         msg = getattr(call, "message", None)
         chat_id = msg.chat.id if msg else call.from_user.id
+        kb = ui.with_close(self._lang_of_chat(chat_id), kb)
         if msg and getattr(msg, "text", None):
             try:
                 self.bot.edit_message_text(
@@ -342,6 +352,18 @@ class Kit:
     def _cmd_cancel(self, m):
         self.clear_state(m.chat.id, m.from_user.id)
         self.send(m.chat.id, self.t(m.from_user.id, "state.cancelled"))
+
+    def _on_close(self, call):
+        self.toast(call)
+        try:
+            self.bot.delete_message(call.message.chat.id, call.message.message_id)
+        except Exception:
+            # xoá không được thì thay bằng một câu ngắn
+            try:
+                self.bot.edit_message_text("👌", chat_id=call.message.chat.id,
+                                           message_id=call.message.message_id)
+            except Exception:
+                pass
 
     def _on_menu_click(self, call):
         uid = call.from_user.id

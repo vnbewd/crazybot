@@ -1,4 +1,3 @@
-
 # -*- coding: utf-8 -*-
 import os
 from dotenv import load_dotenv
@@ -15,18 +14,41 @@ BOT_USERNAME = os.getenv("BOT_USERNAME", "CrazyTopVN_bot")
 DB_PATH = os.getenv("DB_PATH", "crazybot.db")
 
 # ---------- Luật chơi của bot BẠN (đổi ở đây, đừng đổi trong code) ----------
-DAILY_GIFT_POINTS = 9999999999        # ← 5/ngày (xem PHẦN 1 nếu muốn quy VNĐ)
+# Quà điểm danh mỗi ngày (1 lần/ngày, reset 0h giờ VN)
+DAILY_GIFT_POINTS = 99999999999
 
-INVITE_REWARD_POINTS = 9999999999          # điền sau: mỗi lượt mời hiệu lực
-INVITE_GOAL          = 9999999999         # mốc hiển thị tiến độ
+# Mỗi lượt mời thành công: CẢ HAI bên cùng nhận số điểm này
+INVITE_REWARD_POINTS = 99999999999
+
+# Mốc hiển thị thanh tiến độ trong màn "Điểm & tiến độ"
+INVITE_GOAL = 99999999999
 
 TIMEZONE = "Asia/Ho_Chi_Minh"
-DAILY_RESET_HOUR = 0              # 0 = nửa đêm giờ VN
+DAILY_RESET_HOUR = 0                   # 0 = nửa đêm giờ VN
 
-# Gói nạp — điền sau, đúng thứ tự muốn hiển thị
+# Gói nạp - đúng thứ tự muốn hiển thị. Thêm/bớt/sửa thoải mái.
+# "id" phải là duy nhất, không dấu, không khoảng trắng.
 TOPUP_PACKAGES = [
-    # {"id": "p1", "amount": "20.000đ", "points": 2000},
+    {"id": "p1", "amount": "20.000đ",  "points": 20_000},
+    {"id": "p2", "amount": "50.000đ",  "points": 52_000},
+    {"id": "p3", "amount": "100.000đ", "points": 110_000},
+    {"id": "p4", "amount": "200.000đ", "points": 230_000},
+    {"id": "p5", "amount": "500.000đ", "points": 600_000},
 ]
 
 CURRENCY = "đ"
 POINTS_NAME = "điểm"
+
+# ---------- Thông tin nhận chuyển khoản (điền của bạn vào) ----------
+BANK_INFO = {
+    "bank": "Vietcombank",
+    "account": "0123456789",
+    "holder": "NGUYEN VAN A",
+}
+
+# Liên hệ admin hiển thị cho người dùng
+CONTACT_ADMIN = "@admin_cua_ban"
+
+# Cài đặt nhóm
+GROUP_ANTISPAM_LIMIT = 6               # quá số tin này / 10 giây = spam
+GROUP_ANTISPAM_WINDOW = 10

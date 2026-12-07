@@ -26,20 +26,34 @@ def M(rows: list[list[tg.InlineKeyboardButton]]) -> tg.InlineKeyboardMarkup:
 
 
 def _back(lang: str, cb: str = "tl|core|home|") -> list[tg.InlineKeyboardButton]:
-    return [B(i18n.t(lang, "btn.back"), cb)]
+    """Hàng đáy: ‹ quay lại  +  ❌ đóng (bên phải)."""
+    return [B(i18n.t(lang, "btn.back"), cb), B(i18n.t(lang, "btn.close"), "m:close")]
+
+
+def _foot(lang: str) -> list[tg.InlineKeyboardButton]:
+    """Hàng đáy của màn hình gốc bộ tool: về bảng điều khiển + đóng."""
+    return [B(i18n.t(lang, "btn.home"), "m:main"), B(i18n.t(lang, "btn.close"), "m:close")]
 
 
 # ─────────────────────────── menu ───────────────────────────
 
 
 def kb_home(lang: str) -> tg.InlineKeyboardMarkup:
-    rows = []
+    """Bảng điều khiển: 4 nhóm xếp 2×2 cho gọn, rồi ngôn ngữ + hàng đáy."""
+    rows: list[list[tg.InlineKeyboardButton]] = []
+    row: list[tg.InlineKeyboardButton] = []
     for group in config.GROUP_ORDER:
-        rows.append([B(
+        row.append(B(
             f"{config.GROUP_EMOJI[group]} {i18n.t(lang, 'group.%s.name' % group)}",
             f"tl|core|grp|{group}",
-        )])
+        ))
+        if len(row) == 2:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
     rows.append([B(i18n.t(lang, "btn.lang_short"), "tl|core|langmenu|")])
+    rows.append(_foot(lang))
     return M(rows)
 
 
@@ -102,5 +116,29 @@ def kb_cancel(lang: str, tool_key: str, extra: list[tuple[str, str]] | None = No
     if extra:
         rows.append([B(label, cb) for label, cb in extra])
     rows.append([B(i18n.t(lang, "btn.cancel"), "tl|core|cancel|"),
-                 B(i18n.t(lang, "btn.back"), f"tl|core|tool|{tool_key}")])
+                 B(i18n.t(lang, "btn.back"), f"tl|core|tool|{tool_key}"),
+                 B(i18n.t(lang, "btn.close"), "m:close")])
+    return M(rows)
+
+
+def with_close(lang: str, markup):
+    """Bảo đảm MỌI bàn phím của bộ tool đều có nút ❌ Đóng ở bên phải.
+
+    Nút đóng nằm cuối hàng đáy để mắt luôn tìm thấy ở cùng một chỗ;
+    nếu hàng đáy chỉ có 1 nút thì gắn thêm vào chính hàng đó.
+    """
+    if markup is None:
+        return None
+    rows = [list(r) for r in getattr(markup, "keyboard", []) or []]
+    for r in rows:
+        for btn in r:
+            if getattr(btn, "callback_data", "") in ("m:close", "tl|core|close|"):
+                return markup
+    close = B(i18n.t(lang, "btn.close"), "m:close")
+    if rows and len(rows[-1]) == 1:
+        rows[-1].append(close)
+    elif rows:
+        rows.append([B(i18n.t(lang, "btn.home"), "tl|core|home|"), close])
+    else:
+        rows.append([close])
     return M(rows)
